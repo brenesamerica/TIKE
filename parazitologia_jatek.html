@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jó tanulást Tike! - Parazitologia Mester</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh; color: #fff;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px; background: rgba(255,255,255,0.1);
+            border-radius: 15px; margin-bottom: 20px; backdrop-filter: blur(10px);
+            flex-wrap: wrap; gap: 10px;
+        }
+        .logo {
+            font-size: 1.5em; font-weight: bold;
+            background: linear-gradient(45deg, #e94560, #ff6b6b);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+        }
+        .stats { display: flex; gap: 15px; flex-wrap: wrap; }
+        .stat-box { background: rgba(255,255,255,0.1); padding: 8px 15px; border-radius: 10px; text-align: center; }
+        .stat-value { font-size: 1.3em; font-weight: bold; color: #ffd700; }
+        .stat-label { font-size: 0.75em; color: #aaa; }
+        .level-bar { background: rgba(255,255,255,0.1); border-radius: 15px; padding: 15px 20px; margin-bottom: 20px; }
+        .level-info { display: flex; justify-content: space-between; margin-bottom: 10px; flex-wrap: wrap; }
+        .level-title { color: #e94560; font-weight: bold; }
+        .progress-bar { background: rgba(255,255,255,0.2); border-radius: 10px; height: 20px; overflow: hidden; }
+        .progress-fill { background: linear-gradient(90deg, #e94560, #ff6b6b); height: 100%; border-radius: 10px; transition: width 0.5s ease; }
+        .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin-bottom: 30px; }
+        .menu-card {
+            background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border-radius: 15px; padding: 20px; cursor: pointer;
+            transition: all 0.3s ease; border: 2px solid transparent;
+        }
+        .menu-card:hover { transform: translateY(-3px); border-color: #e94560; box-shadow: 0 10px 30px rgba(233, 69, 96, 0.3); }
+        .menu-icon { font-size: 2.5em; margin-bottom: 10px; }
+        .menu-title { font-size: 1.1em; margin-bottom: 8px; }
+        .menu-desc { color: #aaa; font-size: 0.85em; }
+        .game-area { display: none; background: rgba(255,255,255,0.05); border-radius: 20px; padding: 25px; min-height: 400px; }
+        .game-area.active { display: block; animation: fadeIn 0.5s ease; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .game-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; flex-wrap: wrap; gap: 10px; }
+        .back-btn { background: rgba(255,255,255,0.1); border: none; color: #fff; padding: 10px 20px; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; }
+        .back-btn:hover { background: #e94560; }
+        .game-score { font-size: 1.1em; }
+        .flashcard-container { perspective: 1000px; margin: 20px auto; max-width: 600px; }
+        .flashcard { width: 100%; min-height: 300px; position: relative; transform-style: preserve-3d; transition: transform 0.6s; cursor: pointer; }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back {
+            position: absolute; width: 100%; min-height: 300px; backface-visibility: hidden; border-radius: 15px;
+            display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 25px; text-align: center;
+        }
+        .flashcard-front { background: linear-gradient(145deg, #2d3436, #1e272e); border: 2px solid #e94560; }
+        .flashcard-back { background: linear-gradient(145deg, #e94560, #ff6b6b); transform: rotateY(180deg); }
+        .flashcard-image { max-width: 100%; max-height: 150px; border-radius: 10px; margin-bottom: 15px; }
+        .flashcard-text { font-size: 1.1em; line-height: 1.5; }
+        .flashcard-nav { display: flex; justify-content: center; gap: 15px; margin-top: 25px; flex-wrap: wrap; }
+        .nav-btn { background: linear-gradient(145deg, #e94560, #ff6b6b); border: none; color: #fff; padding: 12px 30px; border-radius: 25px; cursor: pointer; font-size: 0.95em; transition: all 0.3s ease; }
+        .nav-btn:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(233, 69, 96, 0.5); }
+        .nav-btn.correct { background: linear-gradient(145deg, #00b894, #55efc4); }
+        .nav-btn.wrong { background: linear-gradient(145deg, #d63031, #ff7675); }
+        .quiz-question { font-size: 1.2em; text-align: center; margin-bottom: 25px; padding: 20px; background: rgba(255,255,255,0.1); border-radius: 15px; }
+        .quiz-image { max-width: 350px; max-height: 250px; margin: 15px auto; display: block; border-radius: 12px; border: 3px solid #e94560; }
+        .quiz-options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; max-width: 800px; margin: 0 auto; }
+        .quiz-option { background: rgba(255,255,255,0.1); border: 2px solid transparent; color: #fff; padding: 15px; border-radius: 12px; cursor: pointer; font-size: 0.95em; transition: all 0.3s ease; text-align: left; }
+        .quiz-option:hover { border-color: #e94560; background: rgba(233, 69, 96, 0.2); }
+        .quiz-option.correct { background: rgba(0, 184, 148, 0.3); border-color: #00b894; }
+        .quiz-option.wrong { background: rgba(214, 48, 49, 0.3); border-color: #d63031; }
+        .timer { font-size: 2em; text-align: center; color: #ffd700; margin-bottom: 20px; }
+        .timer.warning { color: #ff6b6b; animation: blink 0.5s ease infinite; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .streak-display { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 3em; color: #ffd700; text-shadow: 0 0 30px rgba(255, 215, 0, 0.8); animation: streakPop 1s ease forwards; pointer-events: none; z-index: 1000; }
+        @keyframes streakPop { 0% { transform: translate(-50%, -50%) scale(0); opacity: 0; } 50% { transform: translate(-50%, -50%) scale(1.2); opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 0; } }
+        .achievement-popup { position: fixed; bottom: 20px; right: 20px; background: linear-gradient(145deg, #ffd700, #ffb347); color: #1a1a2e; padding: 15px 25px; border-radius: 12px; animation: slideIn 0.5s ease, slideOut 0.5s ease 3s forwards; z-index: 1000; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        .topic-grid { display: flex; flex-wrap: wrap; gap: 10px; margin: 15px 0; }
+        .topic-btn { background: rgba(255,255,255,0.1); border: 2px solid transparent; color: #fff; padding: 10px 15px; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; font-size: 0.85em; }
+        .topic-btn:hover, .topic-btn.selected { border-color: #e94560; background: rgba(233, 69, 96, 0.2); }
+        .topic-btn.selected { background: rgba(233, 69, 96, 0.4); }
+        .results { text-align: center; padding: 30px; }
+        .results-score { font-size: 3em; color: #ffd700; margin-bottom: 15px; }
+        .results-text { font-size: 1.3em; margin-bottom: 25px; }
+        .stars { font-size: 2.5em; margin-bottom: 25px; }
+        .daily-challenge { background: linear-gradient(145deg, rgba(255, 215, 0, 0.2), rgba(255, 179, 71, 0.1)); border: 2px solid #ffd700; border-radius: 15px; padding: 15px; margin-bottom: 20px; text-align: center; }
+        .daily-title { color: #ffd700; font-size: 1.1em; margin-bottom: 8px; }
+        .topic-count { font-size: 0.7em; color: #aaa; display: block; }
+        /* Correct answer animations */
+        @keyframes correctPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 184, 148, 0.7); }
+            50% { transform: scale(1.03); box-shadow: 0 0 25px 10px rgba(0, 184, 148, 0.4); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 184, 148, 0); }
+        }
+        @keyframes correctGlow {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 184, 148, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(0, 184, 148, 0.9), 0 0 60px rgba(85, 239, 196, 0.5); }
+        }
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+        @keyframes successBounce {
+            0%, 100% { transform: translateY(0) scale(1); }
+            30% { transform: translateY(-10px) scale(1.05); }
+            50% { transform: translateY(0) scale(1); }
+            70% { transform: translateY(-5px) scale(1.02); }
+        }
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+        }
+        .quiz-option.correct {
+            background: rgba(0, 184, 148, 0.4); border-color: #00b894;
+            animation: correctPulse 0.6s ease, correctGlow 1s ease infinite;
+        }
+        .quiz-option.wrong {
+            background: rgba(214, 48, 49, 0.3); border-color: #d63031;
+            animation: wrongShake 0.5s ease;
+        }
+        .nav-btn.correct.clicked { animation: successBounce 0.6s ease; }
+        .confetti-particle {
+            position: fixed; pointer-events: none; z-index: 2000;
+            width: 10px; height: 10px; border-radius: 50%;
+            animation: confetti 1s ease-out forwards;
+        }
+        @media (max-width: 768px) { .header { flex-direction: column; } .stats { justify-content: center; } .quiz-options { grid-template-columns: 1fr; } .menu-card { padding: 15px; } }
+        /* Feedback panel for wrong answers */
+        .feedback-panel {
+            display: none;
+            background: linear-gradient(145deg, rgba(0, 184, 148, 0.15), rgba(85, 239, 196, 0.1));
+            border: 2px solid #00b894;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            animation: slideUp 0.4s ease;
+        }
+        .feedback-panel.show { display: block; }
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: #00b894;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .feedback-correct {
+            background: rgba(0, 184, 148, 0.2);
+            padding: 12px 18px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 4px solid #00b894;
+        }
+        .feedback-info {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 15px;
+            border-radius: 10px;
+            line-height: 1.6;
+            color: #ddd;
+            font-size: 0.95em;
+        }
+        .feedback-info strong { color: #ffd700; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo">Jó tanulást Tike! - Parazitologia Mester</div>
+        <div class="stats">
+            <div class="stat-box"><div class="stat-value" id="totalPoints">0</div><div class="stat-label">Pont</div></div>
+            <div class="stat-box"><div class="stat-value" id="currentStreak">0</div><div class="stat-label">Sorozat</div></div>
+            <div class="stat-box"><div class="stat-value" id="accuracy">0%</div><div class="stat-label">Pontossag</div></div>
+            <div class="stat-box"><div class="stat-value" id="cardsStudied">0</div><div class="stat-label">Tanult</div></div>
+        </div>
+    </div>
+    <div class="level-bar">
+        <div class="level-info"><span class="level-title" id="levelTitle">Szint 1: Kezdo</span><span id="xpDisplay">0 / 100 XP</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width: 0%"></div></div>
+    </div>
+    <div class="daily-challenge"><div class="daily-title">Napi Kihivas</div><p id="dailyProgress">Haladas: 0/500 pont</p></div>
+    <div class="menu" id="mainMenu">
+        <div class="menu-card" onclick="startGame('flashcard')"><div class="menu-icon">📚</div><div class="menu-title">Tanulokartya</div><div class="menu-desc">115+ kartya kepekkel</div></div>
+        <div class="menu-card" onclick="startGame('quiz')"><div class="menu-icon">🎯</div><div class="menu-title">Kviz</div><div class="menu-desc">60+ kerdes</div></div>
+        <div class="menu-card" onclick="startGame('speedrun')"><div class="menu-icon">⚡</div><div class="menu-title">Gyorsasagi</div><div class="menu-desc">60 mp kihivas</div></div>
+        <div class="menu-card" onclick="startGame('matching')"><div class="menu-icon">🧩</div><div class="menu-title">Parositas</div><div class="menu-desc">Parazita-vektor</div></div>
+        <div class="menu-card" onclick="showAchievements()"><div class="menu-icon">🏆</div><div class="menu-title">Eredmenyek</div><div class="menu-desc">Kituntetesek</div></div>
+    </div>
+    <div class="game-area" id="flashcardGame">
+        <div class="game-header"><button class="back-btn" onclick="backToMenu()">← Vissza</button><div class="game-score">Kartya: <span id="flashcardIndex">1</span>/<span id="flashcardTotal">0</span></div></div>
+        <div class="topic-grid" id="flashcardTopics"></div>
+        <div class="flashcard-container"><div class="flashcard" id="flashcard" onclick="flipCard()"><div class="flashcard-front"><img class="flashcard-image" id="flashcardImage" src="" alt=""><div class="flashcard-text" id="flashcardFront"></div></div><div class="flashcard-back"><div class="flashcard-text" id="flashcardBack"></div></div></div></div>
+        <div class="flashcard-nav"><button class="nav-btn wrong" onclick="nextCard(false)">Nem tudtam</button><button class="nav-btn correct" onclick="nextCard(true)">Tudtam</button></div>
+    </div>
+    <div class="game-area" id="quizGame">
+        <div class="game-header"><button class="back-btn" onclick="backToMenu()">← Vissza</button><div class="game-score">Kerdes: <span id="quizIndex">1</span>/10 | Pont: <span id="quizScore">0</span></div></div>
+        <div class="quiz-question" id="quizQuestion"></div><div class="quiz-options" id="quizOptions"></div>
+        <div class="feedback-panel" id="quizFeedback">
+            <div class="feedback-header">Helyes valasz:</div>
+            <div class="feedback-correct" id="quizCorrectAnswer"></div>
+            <div class="feedback-info" id="quizInfo"></div>
+        </div>
+    </div>
+    <div class="game-area" id="speedrunGame">
+        <div class="game-header"><button class="back-btn" onclick="endSpeedrun()">← Befejez</button><div class="game-score">Pont: <span id="speedScore">0</span></div></div>
+        <div class="timer" id="speedTimer">60</div><div class="quiz-question" id="speedQuestion"></div><div class="quiz-options" id="speedOptions"></div>
+    </div>
+    <div class="game-area" id="matchingGame">
+        <div class="game-header"><button class="back-btn" onclick="backToMenu()">← Vissza</button><div class="game-score">Pont: <span id="matchScore">0</span></div></div>
+        <div class="quiz-question" id="matchQuestion"></div><div class="quiz-options" id="matchOptions"></div>
+        <div class="feedback-panel" id="matchFeedback">
+            <div class="feedback-header">Helyes valasz:</div>
+            <div class="feedback-correct" id="matchCorrectAnswer"></div>
+            <div class="feedback-info" id="matchInfo"></div>
+        </div>
+    </div>
+    <div class="game-area" id="achievementsPage">
+        <div class="game-header"><button class="back-btn" onclick="backToMenu()">← Vissza</button><div class="game-score">Kituntetesek</div></div>
+        <div class="topic-grid" id="achievementsList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));"></div>
+    </div>
+    <div class="game-area" id="resultsPage">
+        <div class="results"><div class="results-score" id="finalScore">0</div><div class="results-text" id="resultsText">Szep munka!</div><div class="stars" id="resultsStars"></div><button class="nav-btn" onclick="backToMenu()">Vissza</button></div>
+    </div>
+</div>
+<script>
+// Audio context for sound effects
+let audioCtx = null;
+function initAudio() {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+function playCorrectSound() {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, audioCtx.currentTime); // C5
+    osc.frequency.setValueAtTime(659.25, audioCtx.currentTime + 0.1); // E5
+    osc.frequency.setValueAtTime(783.99, audioCtx.currentTime + 0.2); // G5
+    gain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.4);
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + 0.4);
+}
+function playWrongSound() {
+    initAudio();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+    osc.frequency.exponentialRampToValueAtTime(100, audioCtx.currentTime + 0.2);
+    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+    osc.start(audioCtx.currentTime);
+    osc.stop(audioCtx.currentTime + 0.3);
+}
+function showConfetti(x, y) {
+    const colors = ['#00b894', '#55efc4', '#ffd700', '#74b9ff', '#a29bfe'];
+    for (let i = 0; i < 8; i++) {
+        const p = document.createElement('div');
+        p.className = 'confetti-particle';
+        p.style.left = (x + (Math.random() - 0.5) * 50) + 'px';
+        p.style.top = y + 'px';
+        p.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        p.style.animationDelay = (Math.random() * 0.2) + 's';
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1200);
+    }
+}
+const gameData = {
+flashcards: [
+// SZIMBIOZIS (10)
+{topic:"Szimbiozis",front:"Mi a szimbiozis definicioja?",back:"Ket kulonbozo faj egyuttelese, amely lehet mutualizmus (+/+), kommenzalizmus (+/0), vagy parazitizmus (+/-).",image:"extracted/images/page3_Im2.jpg"},
+{topic:"Szimbiozis",front:"Mi a mutualizmus?",back:"Mindket faj szamara elonyos egyutteles (+/+). Peldak: krokodil-krokodilmadar, bohochal-tengeri rozsa, hangyak-leveltetu.",image:"extracted/images/page3_Im3.jpg"},
+{topic:"Szimbiozis",front:"Mi a kommenzalizmus?",back:"Egyik felnek elonyos, masikra kozombos (+/0). Kommenzalistabol lehet opportunista parazita.",image:"extracted/images/page4_Im7.jpg"},
+{topic:"Szimbiozis",front:"Mi a Demodex?",back:"Kommenzalista atka (D. canis, D. folliculorum) a szoros mirigyekben. Opportunista parazitava valhat immungyenge allatokban.",image:null},
+{topic:"Szimbiozis",front:"Mi a parazitizmus?",back:"Egyik fel (parazita) a masik (gazda) karara el (+/-). Taplalekot, lakhelyet, szaporodasi lehetoseget nyer.",image:null},
+{topic:"Szimbiozis",front:"Mi a kulonbseg endo- es ektoparazita kozott?",back:"Endoparazita: a gazda testeben el (belso). Ektoparazita: a gazda testfelszinen el (kulso).",image:null},
+// GAZDA TIPUSOK (8)
+{topic:"Gazda tipusok",front:"Mi a vegleges gazda?",back:"A magasabb rendu szervezet, amelyben az IVAROS szaporodas tortenik.",image:"extracted/images/page8_Im33.jpg"},
+{topic:"Gazda tipusok",front:"Mi a koztigazda?",back:"A magasabb rendu szervezet, amelyben csak IVARTALAN szaporodas folyik.",image:"extracted/images/page8_Im33.jpg"},
+{topic:"Gazda tipusok",front:"Mi a paratenicus gazda?",back:"Csak felhalmozodas es tuleles tortenik - NINCS szaporodas.",image:"extracted/images/page8_Im33.jpg"},
+{topic:"Gazda tipusok",front:"Mi a vektor?",back:"Izeltlabu, amely korokozo atvitelere kepes. Mechanikai vagy biologiai vektor.",image:"extracted/images/page9_Im39.jpg"},
+{topic:"Gazda tipusok",front:"Mi a kulonbseg mechanikai es biologiai vektor kozott?",back:"Mechanikai: csak szallitja (pl. legyek). Biologiai: szaporodas/atalakulasi a vektorban (pl. szunyog-Plasmodium).",image:null},
+{topic:"Gazda tipusok",front:"Mi a rezervoar gazda?",back:"Termeszetes gazda, amelyben a parazita fenntartja magat a termeszetben, fertozesi forras.",image:null},
+// TAXONOMIA (8)
+{topic:"Taxonomia",front:"Milyen fo csoportokba soroljuk a parazitakat?",back:"PROTOZOA (egysejtűek) es METAZOA (tobbsejtuek).",image:"extracted/images/page5_Im13.jpg"},
+{topic:"Taxonomia",front:"Mely torzsek tartoznak a Metazoakhoz?",back:"Platyhelminthes (laposferegek), Nematoda (fonalferegek), Acanthocephala, Arthropoda.",image:"extracted/images/page5_Im13.jpg"},
+{topic:"Taxonomia",front:"Mik a Platyhelminthes osztalyai?",back:"Trematoda (metely), Cestoda (galandfereg).",image:null},
+{topic:"Taxonomia",front:"Az Arthropoda mely osztalyai fontosak parazitologiailag?",back:"Insecta (rovarok) es Arachnida (pokok, atkak, kullancsok).",image:"extracted/images/page197_Im1246.jpg"},
+{topic:"Taxonomia",front:"Milyen rovarrendek tartalmaznak parazitakat/vektorokat?",back:"Phthiraptera (tetvek), Siphonaptera (bolhak), Hemiptera (poloskak), Diptera (legyek, szunyogok).",image:"extracted/images/page197_Im1246.jpg"},
+// TRYPANOSOMA (18)
+{topic:"Trypanosoma",front:"Mi a Nagana?",back:"Kozep-afrikai szarvasmarha trypanosomosis. Korokozok: T. vivax, T. congolense, T. b. brucei. Vektor: cecelegy (Glossina).",image:"extracted/images/page17_Im81.jpg"},
+{topic:"Trypanosoma",front:"Mi a T. vivax jellemzoje?",back:"Meret: 18-27 um, terminalis kinetoplast, gyors halado mozgas, verben lokalizalodik. Gazdak: kerodzok, lofelek.",image:"extracted/images/page17_Im81.jpg"},
+{topic:"Trypanosoma",front:"Mi a T. congolense jellemzoje?",back:"Meret: 9-18 um, marginalis kinetoplast, helyben mozog, ver es szovetek. Gazdak: kerodzok, sertes, kutya, lo.",image:"extracted/images/page17_Im81.jpg"},
+{topic:"Trypanosoma",front:"Mi a T. b. brucei jellemzoje?",back:"Meret: 15-39 um, subterminalis kinetoplast, pleomorf, szovetekben. Gazdak: kerodzok, lo, kutya.",image:"extracted/images/page17_Im81.jpg"},
+{topic:"Trypanosoma",front:"Mi a Trypanosoma vektora Afrikaban?",back:"Cecelegy (Glossina). Metaciklikus forma fertoz.",image:"extracted/images/page9_Im39.jpg"},
+{topic:"Trypanosoma",front:"Melyek a trypanotolerans szarvasmarhafajtak?",back:"N'dama, Keteku, Muturu - afrikai fajtak genetikai ellenallokepesseggel.",image:"extracted/images/page19_Im93.jpg"},
+{topic:"Trypanosoma",front:"Mi a Surra?",back:"T. brucei evansi okozza. EU, Eszak-Afrika, Azsia. Gazdak: lo, kutya, teve, elefant. Mechanikai atvitel legyek altal.",image:"extracted/images/page21_Im105.jpg"},
+{topic:"Trypanosoma",front:"Mi a Surra klinikai kepe?",back:"Soványodás, láz, anaemia, ödéma, keratitis (kék szem kutyában), hátulsó végtag bénulás.",image:"extracted/images/page22_Im111.jpg"},
+{topic:"Trypanosoma",front:"Mi a Chagas-kor?",back:"T. cruzi okozza. Deli USA, Kozep- es Del-Amerika. Vektor: rablopologskak. Rezervoar: 180+ emlos.",image:"extracted/images/page23_Im117.jpg"},
+{topic:"Trypanosoma",front:"Mi a Chagas-kor fertozesi utja?",back:"Per os (Acai bogyo, guava), congenitalis, rabloploska csipese/ürüléke.",image:"extracted/images/page23_Im117.jpg"},
+{topic:"Trypanosoma",front:"Mik a Chagas-kor idult tunetei?",back:"Cardiomegalia, megaoesophagus, megacolon - simaizom karosodas miatt.",image:"extracted/images/page25_Im133.jpg"},
+{topic:"Trypanosoma",front:"Mi a Tenyeszbenasag?",back:"T. brucei equiperdum okozza. Egypatások. Nemi uton terjed. Bejelentesi kotelezettseg!",image:"extracted/images/page26_Im137.jpg"},
+{topic:"Trypanosoma",front:"Mik a Tenyeszbenasag tunetei?",back:"Bor: urticaria, tallerfoltok (5-8 cm). Idegrendszeri tunetek: benulas.",image:"extracted/images/page27_Im143.jpg"},
+{topic:"Trypanosoma",front:"Mi a Nagana heveny formaja?",back:"Laz, anaemia, petechialis verzesek nyalkahartyan, szivbelhartyan (T. vivax).",image:"extracted/images/page20_Im97.jpg"},
+{topic:"Trypanosoma",front:"Mi a Nagana idult formaja?",back:"Lep, nyirokcsomok megkisebbedese, senyvedeseg, szivelegtelsenseg.",image:"extracted/images/page20_Im97.jpg"},
+// LEISHMANIA (14)
+{topic:"Leishmania",front:"Mi a Leishmania vektora?",back:"Lepkeszunyog (Phlebotomus). A vektorban promastigota forma el.",image:"extracted/images/page30_Im159.jpg"},
+{topic:"Leishmania",front:"Mi az amastigota es promastigota?",back:"Amastigota: gazdaban, makrofagokban, flagellum nelkul. Promastigota: vektorban, flagellummal.",image:"extracted/images/page30_Im159.jpg"},
+{topic:"Leishmania",front:"Milyen klinikai formak vannak?",back:"Bor (cutaneus), nyalkahartya (mucocutan), zsigeri (visceralis = kala-azar).",image:"extracted/images/page29_Im153.jpg"},
+{topic:"Leishmania",front:"Mi a szaraz bor leishmaniosis?",back:"L. tropica okozza. Kelet-Afrika, Eurazsia. Lassu lefolyas.",image:"extracted/images/page29_Im153.jpg"},
+{topic:"Leishmania",front:"Mi a nedves bor leishmaniosis?",back:"L. major okozza. Afrika, Del-Azsia. Gyorsabb lefolyas, gennyes.",image:"extracted/images/page29_Im153.jpg"},
+{topic:"Leishmania",front:"Mi a mucocutan leishmaniosis?",back:"L. braziliensis okozza. Latin-Amerika. Nyalkahartya destrukcio (orr, szaj).",image:"extracted/images/page29_Im153.jpg"},
+{topic:"Leishmania",front:"Mely fajok okoznak zsigeri leishmaniosis-t?",back:"L. donovani (Afrika, Del-Azsia) es L. infantum (Eurazsia, Latin-Amerika).",image:"extracted/images/page29_Im153.jpg"},
+{topic:"Leishmania",front:"Mi a kutyak leishmaniosis lappangasi ideje?",back:"3 honap - 7 ev! Idult lefolyas (L. infantum).",image:"extracted/images/page32_Im169.jpg"},
+{topic:"Leishmania",front:"Mik a bor leishmaniosis tunetei kutyaban?",back:"Szorhullas, hyperkeratosis, desquamatio, seborrhea, fekélyek, porkképzodes, karmok tulnovese.",image:"extracted/images/page32_Im169.jpg"},
+{topic:"Leishmania",front:"Mik a zsigeri leishmaniosis tunetei kutyaban?",back:"Nycs, lep, maj megnagyobbodas, laz, anaemia, lesoványodas, polyuria, polydipsia, szemelvaltozasok.",image:"extracted/images/page32_Im169.jpg"},
+// GIARDIA (6)
+{topic:"Giardia",front:"Mi a Giardia jarvanytani jelentosege?",back:"Waterborne parazita! Uszas, etel mosasa, ivoviz. Mo.: 48% vizimu, 27% ivoviz pozitiv.",image:"extracted/images/page35_Im189.jpg"},
+{topic:"Giardia",front:"Mi a Giardia pathogenesise?",back:"Trophozoitak a hamsejtek felszinen, vacuolisatio, bolyhok atrophiaja, felszivadasi zavarok.",image:"extracted/images/page35_Im189.jpg"},
+{topic:"Giardia",front:"Milyen felszivadasi zavarok jelentkeznek Giardiasisban?",back:"Feherje, vas, zsir, zsiroldekony vitaminok felszivadasa romlik.",image:"extracted/images/page35_Im189.jpg"},
+{topic:"Giardia",front:"Mi a Giardia cysta?",back:"Ellenallo forma a kornyezetben. 8-12 um, 4 magu, ovalis.",image:null},
+// TRICHOMONAS (4)
+{topic:"Trichomonas",front:"Mi a madar trichomonosis?",back:"Trichomonas gallinae okozza. Oesophagus fibrino-necrotikus léziói. Vadmadarak (zenekek) jarvanyveszelye.",image:"extracted/images/page40_Im222.jpg"},
+{topic:"Trichomonas",front:"Mi a Tritrichomonas foetus?",back:"Szarvasmarha nemi szervi fertőzése. Korai veteles, endometritis.",image:null},
+// AMOEBIASIS (5)
+{topic:"Amoebiasis",front:"Melyek az amoebiasis klinikai formai?",back:"(1) Heveny intestinalis: haemorrhagia, (2) Idult intestinalis: amoeboma, (3) Extraintestinalis: maj, tudo.",image:"extracted/images/page50_Im300.jpg"},
+{topic:"Amoebiasis",front:"Mi a heveny intestinalis amoebiasis?",back:"Haemorrhagias colitis, szovetelhalas, rombusz alaku fekelyek.",image:"extracted/images/page50_Im300.jpg"},
+{topic:"Amoebiasis",front:"Mi az extraintestinalis amoebiasis?",back:"Haematogen terjedes: maj (talyog), tudo, agyvelő. Szövetbeolvadas.",image:"extracted/images/page50_Im300.jpg"},
+// NAEGLERIA (4)
+{topic:"Naegleria",front:"Mi a Naegleriosis?",back:"Naegleria fowleri okozza. Primary amoebic meningoencephalitis (PAM). Halálos!",image:"extracted/images/page55_Im336.jpg"},
+{topic:"Naegleria",front:"Milyen formái vannak a N. fowlerinek?",back:"Amoeboid trophozoita (<20 um), biflagellaris forma (10 sec alatt), cysta (10-12 um).",image:"extracted/images/page55_Im336.jpg"},
+{topic:"Naegleria",front:"Hol el a Naegleria?",back:"Termofil - meleg edesvizben (25-40°C), nedves talajban. Uszomedencek, hotermek!",image:"extracted/images/page55_Im336.jpg"},
+// TOXOPLASMA (8)
+{topic:"Toxoplasma",front:"Mi a Toxoplasma gondii vegleges gazdaja?",back:"Macskafélék - bennuk tortenik az ivaros szaporodas, oocystak uritese.",image:"extracted/images/page8_Im33.jpg"},
+{topic:"Toxoplasma",front:"Kik a Toxoplasma koztigazdai?",back:"Emlosok, madarak (ember, sertes, juh). Tachyzoita es bradyzoita formak.",image:"extracted/images/page8_Im33.jpg"},
+{topic:"Toxoplasma",front:"Mi a tachyzoita?",back:"Gyorsan szaporodo Toxoplasma forma az akut fertozesben. Sejtromboló.",image:"extracted/images/page140_Im882.jpg"},
+{topic:"Toxoplasma",front:"Mi a bradyzoita?",back:"Lassan szaporodo forma szoveti cisztakban. Kronikus fertozes. Izomzat, agy.",image:null},
+{topic:"Toxoplasma",front:"Miert veszelyes a Toxoplasma terhessegben?",back:"Transzplacentaris fertozes - magzati fejlodesi rendellenessegek, vetélés, halvaszülés.",image:null},
+// APICOMPLEXA (8)
+{topic:"Apicomplexa",front:"Mi az Apicomplexa jellemzője?",back:"Obligat intracellularis parazitak apicalis complexummal (polaris gyuru, conoid, rhoptriak).",image:"extracted/images/page61_Im364.jpg"},
+{topic:"Apicomplexa",front:"Mi a conoid funkcioja?",back:"Spiralis mikrotubulusokbol allo üreges kup - mechanikailag segiti a sejtbehatolast.",image:"extracted/images/page61_Im364.jpg"},
+{topic:"Apicomplexa",front:"Mi a rhoptriak szerepe?",back:"Proteolysineket termelo zsakok - enzimatikusan segitik a sejtbehatolast.",image:"extracted/images/page61_Im364.jpg"},
+{topic:"Apicomplexa",front:"Mely csoportok tartoznak az Apicomplexahoz?",back:"Cryptosporidium, Coccidia, Plasmodium, Piroplasma (Babesia, Theileria).",image:"extracted/images/page121_Im770.jpg"},
+// EIMERIA/COCCIDIA (14)
+{topic:"Coccidia",front:"Mi az Eimeria oocysta morfologiaja?",back:"10-40 um, kerekded/ovalis/piriform, kettosfalú. 4 sporocysta, 2 sporozoita/sporocysta.",image:"extracted/images/page65_Im380.jpg"},
+{topic:"Coccidia",front:"Mi a micropyle?",back:"Nyilas az oocysta falan - excystalas helye.",image:"extracted/images/page65_Im380.jpg"},
+{topic:"Coccidia",front:"Mi a Stieda-test?",back:"Dugoszerű II. rendu maradektest a sporocystaban.",image:"extracted/images/page65_Im380.jpg"},
+{topic:"Coccidia",front:"Hol tortenik az Eimeria szaporodasa?",back:"Belhamsejtek intracellularisan. Merogonia (ivartalan) + gametogonia (ivaros).",image:"extracted/images/page70_Im415.jpg"},
+{topic:"Coccidia",front:"Mely Eimeria fajok fertozik a pulykat?",back:"E. adenoeides, E. meleagrimitis, E. gallopavonis, E. dispersa, E. meleagridis.",image:"extracted/images/page90_Im551.jpg"},
+{topic:"Coccidia",front:"Mi az E. adenoeides lokalizacioja?",back:"Ileum vege, caecum, rectum. Oocysta: 25 um, elliptikus.",image:"extracted/images/page90_Im551.jpg"},
+{topic:"Coccidia",front:"Mely szarvasmarha Eimeria fajok a legpatogenebb?",back:"E. bovis es E. zuernii - vereshasmenest okoznak borjakban.",image:"extracted/images/page100_Im619.jpg"},
+{topic:"Coccidia",front:"Milyen Eimeria fajok fertozik a szarvasmarhat?",back:"E. bovis, E. zuernii, E. auburnensis, E. ellipsoidalis, E. cylindrica, stb.",image:"extracted/images/page100_Im619.jpg"},
+{topic:"Coccidia",front:"Mi a baromfi belrendszer anatomia jelentosege?",back:"Eimeria fajok lokalizacioja fajspecifikus: duodenum, jejunum, ileum, caecum.",image:"extracted/images/page80_Im483.jpg"},
+// CRYPTOSPORIDIUM (4)
+{topic:"Cryptosporidium",front:"Mi a Cryptosporidium jellemzője?",back:"Epicytoplazmas - sejt felszinen, de membranon belul. Borjak, immunhianyosok hasmenese.",image:null},
+{topic:"Cryptosporidium",front:"Mekkora a Cryptosporidium oocysta?",back:"4-5 um - nagyon kicsi! Nehezen szurheto.",image:null},
+// BABESIA/PIROPLASMA (8)
+{topic:"Piroplasma",front:"Mi a Babesia eletciklusa?",back:"Kullancs vektor. Vorosvértestekben szaporodik (merozoitak).",image:"extracted/images/page9_Im39.jpg"},
+{topic:"Piroplasma",front:"Mi a babesiosis fo tunete?",back:"Haemolyticus anaemia, laz, icterus (sargasag), haemoglobinuria.",image:null},
+{topic:"Piroplasma",front:"Mi a kulonbseg Babesia es Theileria kozott?",back:"Babesia: csak vorosvértestben. Theileria: eloszor feherversejtekben (schizontak), majd vvt-ben.",image:null},
+{topic:"Piroplasma",front:"Mi a Babesia fejlodese a kullancsban?",back:"Gamontak a bel lumeneben, syzygium, zigota, oocysta a belfalban, sporogonia.",image:"extracted/images/page170_Im1077.jpg"},
+{topic:"Piroplasma",front:"Mi a Hepatozoon?",back:"Kullancs vektor, kutya gazda. Sporozoitak a kullancs lenyelesevel jutnak be.",image:"extracted/images/page9_Im39.jpg"},
+// ARTHROPODA ALTALANOS (6)
+{topic:"Arthropoda",front:"Mi az Arthropoda jellemzoje?",back:"Izeltlabuak: kitin kutikula, izelt vegtagok, vedlesek.",image:"extracted/images/page197_Im1246.jpg"},
+{topic:"Arthropoda",front:"Mi a Mandibulata es Chelicerata kulonbseg?",back:"Mandibulata: ragokkal (Insecta). Chelicerata: csapos szajszervek (Arachnida).",image:"extracted/images/page197_Im1246.jpg"},
+{topic:"Arthropoda",front:"Mi az Acari alosztaly?",back:"Atkak es kullancsok. Rendek: Astigmata, Prostigmata, Metastigmata, Mesostigmata.",image:"extracted/images/page197_Im1246.jpg"},
+// TETVEK (6)
+{topic:"Tetvek",front:"Mi a Bovicola equi?",back:"Lo szortetű (Werneckiella equi). Szőrt ragcsalja, nem sziv vert.",image:"extracted/images/page200_Im1268.jpg"},
+{topic:"Tetvek",front:"Mi a Haematopinus asini?",back:"Szamar verszivo tetű. Anaemiat, viszketegest okoz.",image:"extracted/images/page200_Im1268.jpg"},
+{topic:"Tetvek",front:"Mi a kulonbseg szor- es verszivo tetu kozott?",back:"Szortetu: ragcsalja a szort/hart (Mallophaga). Verszivo: szurcsaporral sziv vert (Anoplura).",image:null},
+// BOLHAK (4)
+{topic:"Bolhak",front:"Mely rendbe tartoznak a bolhak?",back:"Siphonaptera. Lateralisan lapitott, ugro labak.",image:null},
+{topic:"Bolhak",front:"Mi a Ctenocephalides?",back:"Kutya es macska bolhaja. Koztigazdaja a Dipylidium caninumnak.",image:null},
+// LEGYEK (8)
+{topic:"Legyek",front:"Mi a Glossina (cecelegy)?",back:"Afrika. Trypanosoma vektor. Vivipar (larvaszulo), testnagyobbodas.",image:null},
+{topic:"Legyek",front:"Mi a Simulium (feketelegyek)?",back:"Simuliotoxicosis (1923: 22000 allat elhullott a Dunanal). Leucocytozoon, Onchocerca vektor.",image:"extracted/images/page220_Im1374.jpg"},
+{topic:"Legyek",front:"Mi az Onchocerca?",back:"Fonalfereg. O. volvulus - river blindness emberben. O. cervicalis - lovakban.",image:"extracted/images/page220_Im1374.jpg"},
+{topic:"Legyek",front:"Mi a Leucocytozoon?",back:"Vérparazita madarakban. L. simondi - kacsak, L. smithi - pulykak. Simulium vektor.",image:"extracted/images/page220_Im1374.jpg"},
+// MYIASIS (6)
+{topic:"Myiasis",front:"Mi a myiasis?",back:"Legylarvak okozta fertozes/kartétel eloallatban.",image:null},
+{topic:"Myiasis",front:"Mi a Cuterebra?",back:"Nyul, egér, mokus boralaatti myiasisa. Poszmehez hasonlo légy. L3: 10-20 mm ciszta.",image:"extracted/images/page260_Im1579.jpg"},
+{topic:"Myiasis",front:"Mi a Hypoderma?",back:"Marhabogoly. Lárva vandorol a szervezetben. Hatalyog.",image:null},
+// RUHOSSEG/ATKAK (10)
+{topic:"Ruhosseg",front:"Mi a Psoroptes ovis?",back:"Juh ruhosseg okozoja. Bejelentesi kotelezettseg hazankban!",image:"extracted/images/page270_Im1614.jpg"},
+{topic:"Ruhosseg",front:"Mik a Psoroptes ruhosseg tunetei?",back:"Holyagok, savos valadek, sarga porkosodes, gyapjuhullas.",image:"extracted/images/page270_Im1614.jpg"},
+{topic:"Ruhosseg",front:"Mi a Sarcoptes scabiei?",back:"Rov atka. Jarat as a borben. Intenziv viszketes.",image:null},
+{topic:"Ruhosseg",front:"Mi a kulonbseg Sarcoptes es Psoroptes kozott?",back:"Sarcoptes: borben járatot ás. Psoroptes: bor felszinen él, nem ás.",image:null},
+// KULLANCSOK (10)
+{topic:"Kullancsok",front:"Mi a kulonbseg Ixodidae es Argasidae kozott?",back:"Ixodidae: kemeny kullancs, scutum van. Argasidae: lagy kullancs, nincs scutum.",image:"extracted/images/page290_Im1721.jpg"},
+{topic:"Kullancsok",front:"Mi az Argasidae jellemzoje?",back:"Lagy kullancsok (180 faj). Argas, Otobius, Ornithodoros. Capitulum ventralisan.",image:"extracted/images/page290_Im1721.jpg"},
+{topic:"Kullancsok",front:"Hany nymphastadium van az Argasidaknal?",back:"4-7 nymphastadium, mindegyik egyszer sziv vert.",image:"extracted/images/page290_Im1721.jpg"},
+{topic:"Kullancsok",front:"Mely rendbe tartoznak a kullancsok?",back:"Metastigmata (Ixodida).",image:null},
+{topic:"Kullancsok",front:"Milyen betegségeket terjesztenek a kullancsok?",back:"Babesiosis, Theileriosis, Anaplasmosis, Borrelia, Kullancsencephalitis, stb.",image:null},
+// GYOGYKEZELES (8)
+{topic:"Gyogykezeles",front:"Milyen modszerek vannak ektoparazitak ellen?",back:"Larvak eltavolitasa, inszekticides kezeles, csapdazas, steril him modszer, biologiai vedekezes.",image:"extracted/images/page250_Im1528.jpg"},
+{topic:"Gyogykezeles",front:"Mi a Steril Him Modszer?",back:"Sterilizalt him rovarok kibocsatasa - sikertelen parozodas, populacio csokkenes.",image:"extracted/images/page250_Im1528.jpg"},
+{topic:"Gyogykezeles",front:"Mi az ivermektin?",back:"Makrociklikus lakton. 0.3-0.6 mg/ttkg. Fajtaerzékenység (Collie)!",image:"extracted/images/page285_Im1696.jpg"},
+{topic:"Gyogykezeles",front:"Mi az amitraz?",back:"Atkaellenes szer (Taktic). Mellekhaatasok lehetsegesek.",image:"extracted/images/page285_Im1696.jpg"},
+{topic:"Gyogykezeles",front:"Mi a milbemicin-oxim?",back:"Atkaellenes szer. 1-2 mg/ttkg/nap per os. Draga.",image:"extracted/images/page285_Im1696.jpg"},
+{topic:"Gyogykezeles",front:"Mi tilos Demodex kezeleskor?",back:"Immunszuppressziv anyagok adasa!",image:"extracted/images/page285_Im1696.jpg"},
+// JELENTOSEG (6)
+{topic:"Jelentoseg",front:"Mely parazita fertozte legtobbeket vilagszerte?",back:"Ascaris lumbricoides (1.2 milliard ember).",image:"extracted/images/page6_Im19.jpg"},
+{topic:"Jelentoseg",front:"Mennyi embert fertoz a malaria evente?",back:"300-660 millio ember, 1-2 millio halaleset.",image:"extracted/images/page6_Im19.jpg"},
+{topic:"Jelentoseg",front:"Mi a Setaria equina?",back:"Lovak fonalferge. Magyarorszagon 9.2% prevalencia. Mikrofilariak a verben.",image:"extracted/images/page400_Im2221.jpg"},
+],
+quizQuestions: [
+// SZIMBIOZIS (8)
+{q:"Mi a mutualizmus?",o:["+/+ kapcsolat","+/0 kapcsolat","+/- kapcsolat","-/- kapcsolat"],c:0,i:"A <strong>mutualizmus</strong> mindket fel szamara elonyos egyutteles. Peldak: krokodil es krokodilmadar, bohochal es tengeri rozsa."},
+{q:"Mi a kommenzalizmus?",o:["+/+ kapcsolat","+/0 kapcsolat","+/- kapcsolat","0/0 kapcsolat"],c:1,i:"A <strong>kommenzalizmus</strong> egyoldalu elony, ahol az egyik fel profital, a masik nem karosodik. Pelda: remora hal es capa."},
+{q:"Mi a parazitizmus?",o:["+/+ kapcsolat","+/0 kapcsolat","+/- kapcsolat","0/- kapcsolat"],c:2,i:"A <strong>parazitizmus</strong> egyoldalu kapcsolat, ahol a parazita profital (+), a gazda karosodik (-)."},
+{q:"Mi a Demodex?",o:["Bolha","Kullancs","Atka","Tetu"],c:2,i:"A <strong>Demodex</strong> egy mikroszkopikus atka, amely a szoros mirigyekben es hajtusoben el. Kulonbozo fajok fertozik az embert es allatokat."},
+{q:"Hol el a Demodex?",o:["Belben","Szoros mirigyekben","Verben","Majban"],c:1,i:"A Demodex atkak a <strong>szoros mirigyekben</strong> (faggyumirigyek) es hajtusoben elnek, ahol faggyut es sejttoredeket fogyasztanak."},
+{q:"Mi az endoparazita?",o:["Bor felszinen el","Gazda testeben el","Szabadon elo","Vektor"],c:1,i:"Az <strong>endoparazita</strong> a gazda testeben (belso szervekben, verben, szovekben) el. Peldak: belfergek, Plasmodium."},
+{q:"Mi az ektoparazita?",o:["Belben el","Testfelszinen el","Verben el","Majban el"],c:1,i:"Az <strong>ektoparazita</strong> a gazda testfelszinen el. Peldak: bolhak, tetvek, kullancsok, atkak."},
+{q:"Melyik NEM szimbiozis tipus?",o:["Mutualizmus","Kommenzalizmus","Antagonizmus","Parazitizmus"],c:2,i:"Az <strong>antagonizmus</strong> nem szimbiozis tipus. A harom fo szimbiozis tipus: mutualizmus (+/+), kommenzalizmus (+/0), parazitizmus (+/-)."},
+// GAZDA (10)
+{q:"Mi a vegleges gazda definicioja?",o:["Ivartalan szaporodas helye","Ivaros szaporodas helye","Rezervoar","Vektor"],c:1,i:"A <strong>vegleges gazda</strong> az, amelyben a parazita <strong>ivarosan szaporodik</strong>. Peldaul a macska a Toxoplasma vegleges gazdaja."},
+{q:"Mi a koztigazda?",o:["Ivaros szaporodas helye","Ivartalan szaporodas helye","Nincs szaporodas","Mechanikai vektor"],c:1,i:"A <strong>koztigazda</strong> az, amelyben a parazita <strong>ivartalan szaporodassal</strong> fejlodik vagy alakul at."},
+{q:"Mi a paratenicus gazda?",o:["Ivaros szaporodas","Ivartalan szaporodas","Felhalmozodas, nincs szaporodas","Vektor"],c:2,i:"A <strong>paratenicus gazda</strong> (gyujtoggazda) csak <strong>felhalmozza</strong> a parazitat, de szaporodas nem tortenik benne."},
+{q:"Mi a mechanikai vektor?",o:["Szaporodas tortenik benne","Csak szallitja a korokozot","Vegleges gazda","Rezervoar"],c:1,i:"A <strong>mechanikai vektor</strong> csak <strong>szallitja</strong> a korokozot (pl. labain, testfelszinen), de fejlodes nem tortenik benne."},
+{q:"Mi a biologiai vektor?",o:["Csak szallitja","Szaporodas/atalakulasi tortenik benne","Nincs szaporodas","Gazda"],c:1,i:"A <strong>biologiai vektor</strong>ban a parazita <strong>szaporodik vagy atalakul</strong>. Pelda: szunyog a malaria biologiai vektora."},
+{q:"Mi a rezervoar gazda?",o:["Nem fertoz","Termeszetes fertozesi forras","Vektor","Paratenicus"],c:1,i:"A <strong>rezervoar gazda</strong> termeszetes fertozesi forras, amely fenntartja a korokozot a populacioban."},
+// TRYPANOSOMA (18)
+{q:"Mi a Nagana korokozoja?",o:["T. cruzi","T. congolense","T. equiperdum","Leishmania"],c:1,i:"A <strong>Nagana</strong> (afrikai allati trypanosomosis) fo korokozoja a <strong>T. congolense</strong>. Afrika szubszaharai tersegeben fordul elo."},
+{q:"Mi a Trypanosoma vektora Afrikaban?",o:["Phlebotomus","Glossina","Ixodes","Ctenocephalides"],c:1,i:"A <strong>Glossina</strong> (cecelegy) az afrikai trypanosomak biologiai vektora. Csak Afrikaban fordul elo."},
+{q:"Mi a Surra korokozoja?",o:["T. vivax","T. congolense","T. brucei evansi","T. cruzi"],c:2,i:"A <strong>Surra</strong> korokozoja a <strong>T. brucei evansi</strong>. Mechanikai vektorokkal (legyek) terjed, cecelegy nelkul."},
+{q:"Mi a Chagas-kor korokozoja?",o:["T. brucei","T. evansi","T. cruzi","T. equiperdum"],c:2,i:"A <strong>Chagas-kor</strong> (Del-amerikai trypanosomosis) korokozoja a <strong>T. cruzi</strong>. Sulyos szivbetegseghez vezethet."},
+{q:"Mi a Chagas-kor vektora?",o:["Cecelegy","Rablopoloska","Szunyog","Kullancs"],c:1,i:"A Chagas-kor vektora a <strong>rablopoloska</strong> (Triatominae). A fertozes a poloska urulekevel tortenik csipes kozben."},
+{q:"Mik a Chagas idult tunetei?",o:["Borkiutesek","Cardiomegalia, megacolon","Anaemia","Laz"],c:1,i:"A Chagas-kor idult tunete a <strong>cardiomegalia</strong> (megnagyobbodott sziv) es <strong>megacolon</strong> (tagult vastagbel)."},
+{q:"Mi a Tenyeszbenasag korokozoja?",o:["T. cruzi","T. vivax","T. equiperdum","T. congolense"],c:2,i:"A <strong>Tenyeszbenasag</strong> (Dourine) korokozoja a <strong>T. equiperdum</strong>. Ez az egyetlen nemi uton terjedo Trypanosoma faj."},
+{q:"Mely Trypanosoma faj terjed nemi uton?",o:["T. vivax","T. congolense","T. equiperdum","T. cruzi"],c:2,i:"A <strong>T. equiperdum</strong> az egyetlen nemi uton terjedo Trypanosoma. Lovaknal okoz tenyeszbenasagot (Dourine)."},
+{q:"Melyik Trypanosoma faj a legnagyobb?",o:["T. vivax","T. congolense","T. b. brucei","T. cruzi"],c:2,i:"A <strong>T. b. brucei</strong> a legnagyobb afrikai Trypanosoma faj (25-35 µm). Ostor es undulo membran jol lathat."},
+{q:"Mi a T. vivax kinetoplast helyzete?",o:["Terminalis","Subterminalis","Marginalis","Centralis"],c:0,i:"A <strong>T. vivax</strong> kinetoplastja <strong>terminalis</strong> (vegallas), ami fontos morfologiai belyeg a fajok megkulonbozteteseben."},
+{q:"Mi a T. congolense kinetoplast helyzete?",o:["Terminalis","Subterminalis","Marginalis","Centralis"],c:2,i:"A <strong>T. congolense</strong> kinetoplastja <strong>marginalis</strong> (szeli helyzetu). Ez a legkisebb patogen Trypanosoma faj."},
+{q:"Melyek a trypanotolerans fajtak?",o:["Holstein","N'dama, Keteku","Hereford","Charolais"],c:1,i:"A <strong>N'dama</strong> es <strong>Keteku</strong> afrikai marha fajtak termeszetes ellenallosaggal rendelkeznek a trypanosomosis ellen."},
+{q:"Hol fordul elo a Surra?",o:["Csak Afrika","EU, Eszak-Afrika, Azsia","Csak Amerika","Ausztralia"],c:1,i:"A <strong>Surra</strong> elofordulasa: Europa (delkelet), Eszak-Afrika es Azsia. Cecelegy nelkul terjed mechanikai vektorokkal."},
+{q:"Mi a Surra tunetei kutyaban?",o:["Hasmenés","Kék szem (keratitis)","Borkiutes","Köhöges"],c:1,i:"Kutyaknal a Surra jellegzetes tunete a <strong>kek szem</strong> (keratitis), amit szaruhartya-gyulladas okoz."},
+{q:"Mi a Nagana heveny formaja?",o:["Anaemia, laz, petechiak","Lep megkisebbedes","Senyvedeseg","Borkiutes"],c:0,i:"A Nagana <strong>heveny formaja</strong>: magas laz, anaemia, petechiak (pontszeru ververzesek), oedema."},
+{q:"Mi a Tenyeszbenasag bortunete?",o:["Fekely","Tallerfoltok, urticaria","Viszketes","Hajhullas"],c:1,i:"A tenyeszbenasag (Dourine) jellegzetes bortunete a <strong>tallerfoltok</strong> (plaque-ok) es <strong>urticaria</strong> (csalankiutes)."},
+// LEISHMANIA (14)
+{q:"Mi a Leishmania vektora?",o:["Szunyog","Lepkeszunyog (Phlebotomus)","Cecelegy","Kullancs"],c:1,i:"A Leishmania vektora a <strong>lepkeszunyog</strong> (Phlebotomus/Lutzomyia). Kis meretu (2-3mm), szurkules ideje aktiv."},
+{q:"Melyik forma van a gazdaban?",o:["Promastigota","Amastigota","Epimastigota","Trypomastigota"],c:1,i:"A gazdaban az <strong>amastigota</strong> (Leishman-Donovan test) talalhato. Ostor nelkuli, 2-5 µm meretu forma."},
+{q:"Melyik forma van a vektorban (Leishmania)?",o:["Amastigota","Promastigota","Bradyzoita","Tachyzoita"],c:1,i:"A vektorban a <strong>promastigota</strong> forma fejlodik. Ez ostoros, 15-25 µm hosszu, aktivan mozgo alak."},
+{q:"Mely faj okoz mucocutan leishmaniosis-t?",o:["L. tropica","L. major","L. braziliensis","L. donovani"],c:2,i:"A <strong>L. braziliensis</strong> okoz mucocutan (espundia) leishmaniosis-t. Az orr es szaj nyalkahartyajat tamadja meg."},
+{q:"Mi a zsigeri leishmaniosis masik neve?",o:["Oriental sore","Kala-azar","Chagas","Nagana"],c:1,i:"A zsigeri leishmaniosis masik neve <strong>Kala-azar</strong> (hindi: fekete laz). A L. donovani/infantum okozza."},
+{q:"Mi a L. infantum lappangasi ideje kutyaban?",o:["1 het","1 honap","3 ho - 7 ev","1 nap"],c:2,i:"A L. infantum lappangasi ideje kutyaban nagyon hosszu: <strong>3 honapol 7 evig</strong>. Ezert nehez korai diagnozis."},
+{q:"Mely faj okoz szaraz bor leishmaniosis-t?",o:["L. tropica","L. major","L. braziliensis","L. infantum"],c:0,i:"A <strong>L. tropica</strong> okoz szaraz (varosi) bor leishmaniosis-t. Lassan fejlodo, szaraz fekely jellemzi."},
+{q:"Mely faj okoz nedves bor leishmaniosis-t?",o:["L. tropica","L. major","L. braziliensis","L. donovani"],c:1,i:"A <strong>L. major</strong> okoz nedves (falusi) bor leishmaniosis-t. Gyorsan fejlodo, nedvedzos fekely jellemzi."},
+{q:"Hol el az amastigota?",o:["Verben szabadon","Makrofagokban","Belhamsejekben","Vektorban"],c:1,i:"Az amastigota <strong>makrofagokban</strong> (fagocitakban) el intracellularisan. Itt szaporodik oszlassal."},
+{q:"Mi a kutyak bor leishmaniosis tunete?",o:["Hasmenés","Hyperkeratosis, szorhullas","Laz","Hanyás"],c:1,i:"Kutyaknal a bor leishmaniosis: <strong>hyperkeratosis</strong> (bormegvastagodas), szorhullas, porkepzodes, kulonosen az orron es fulon."},
+{q:"Melyik Leishmania faj fertozi a kutyat is?",o:["L. tropica","L. major","L. infantum","L. braziliensis"],c:2,i:"A <strong>L. infantum</strong> zoonotikus faj, amely kutyakat es embereket egyarant fertoz. A kutya fo rezervoar gazda."},
+// GIARDIA (6)
+{q:"Hogyan terjed a Giardia?",o:["Levegoben","Vizzel (waterborne)","Nemi uton","Vertranszfuzio"],c:1,i:"A <strong>Giardia</strong> vizzel terjed (waterborne). A cystak elenalloak a kloros vizkezelesnek."},
+{q:"Mi a Giardia cysta merete?",o:["2-4 um","8-12 um","20-30 um","50-60 um"],c:1,i:"A Giardia cysta <strong>8-12 µm</strong> meretu, ovalis alaku. Ket trophozoita fejlodik belole."},
+{q:"Hany mag van a Giardia cystaban?",o:["1","2","4","8"],c:2,i:"Az erett Giardia cystaban <strong>4 mag</strong> van. A kibujaskor ket trophozoita keletkezik, mindegyik 2 maggal."},
+{q:"Mi a Giardia okozta felszivadasi zavar?",o:["Szenhidrat","Zsir, feherje, vas","Viz","Nincsen"],c:1,i:"A Giardia malabsorpcios szindromat okoz: <strong>zsir, feherje es vas</strong> felszivadasi zavar (steatorrhoea)."},
+{q:"Hol elnek a Giardia trophozoitak?",o:["Verben","Belhamsejtek felszinen","Majban","Veseben"],c:1,i:"A Giardia trophozoitak a <strong>vekonybel hamsejtek felszinen</strong> elnek, tapadokoronggal rogzulnek."},
+// TRICHOMONAS (4)
+{q:"Mi okozza a madar trichomonosis-t?",o:["T. foetus","T. gallinae","T. vaginalis","T. hominis"],c:1,i:"A madar trichomonosis (frounce/canker) korokozoja a <strong>T. gallinae</strong>. Galambok es ragadozomadarak betegsege."},
+{q:"Hol okoz leziokat a T. gallinae?",o:["Belben","Oesophagusban","Borben","Tudoloben"],c:1,i:"A T. gallinae az <strong>oesophagusban</strong> (nyelocsben), szajuregben, begyben okoz turos lerakodast."},
+{q:"Mi a Tritrichomonas foetus gazdaja?",o:["Madar","Szarvasmarha","Kutya","Lo"],c:1,i:"A <strong>T. foetus</strong> szarvasmarhakat fertoz. Nemi uton terjed, korai vetelest es meddoseget okoz."},
+{q:"Mit okoz a T. foetus?",o:["Hasmenés","Korai veteles","Borkiutes","Laz"],c:1,i:"A T. foetus <strong>korai vetelest</strong>, mehtaklyulladas es atmeneti meddoseget okoz szarvasmarhakban."},
+// AMOEBIASIS (6)
+{q:"Hany klinikai formaja van az amoebiasisnak?",o:["1","2","3","4"],c:2,i:"Az amoebiasisnak <strong>3 klinikai formaja</strong> van: heveny intestinalis, idult intestinalis, es extraintestinalis."},
+{q:"Mi a heveny intestinalis amoebiasis tunete?",o:["Szekrekedés","Haemorrhagias colitis","Borkiutes","Laz"],c:1,i:"A heveny forma tunete a <strong>haemorrhagias colitis</strong> (veres hasmenés). Sulyos esetben belfal atnekrozis."},
+{q:"Mi az amoeboma?",o:["Heveny forma","Idult intestinalis forma","Maj talyog","Bor lézia"],c:1,i:"Az <strong>amoeboma</strong> az idult intestinalis forma, granulomas tomegkent jelenik meg a belfalban."},
+{q:"Hova terjedhet az extraintestinalis amoebiasis?",o:["Bor","Maj, tudo, agy","Izom","Csont"],c:1,i:"Az extraintestinalis amoebiasis foleg a <strong>majba</strong> terjed (talyog), de tudo es agy is erintett lehet."},
+// NAEGLERIA (6)
+{q:"Hol el a Naegleria fowleri?",o:["Hideg vizben","Meleg edesvizben","Tenger vizben","Levegőben"],c:1,i:"A <strong>N. fowleri</strong> meleg edesvizben (termeszetes tavak, furdok) el. 25-40°C az optimalis."},
+{q:"Milyen betegsget okoz a Naegleria?",o:["Hasmenés","Meningoencephalitis","Borkiutes","Laz"],c:1,i:"A Naegleria <strong>primer amoebas meningoencephalitis</strong>-t (PAM) okoz. Majdnem 100%-ban halalos."},
+{q:"Hany formas a Naegleria?",o:["1","2","3","4"],c:2,i:"A Naegleria <strong>3 formas</strong>: trophozoita, biflagellaris (ostoros) es cysta. Az ostoros forma gyorsan kialakul."},
+{q:"Mi a Naegleria cysta merete?",o:["2-4 um","10-12 um","30-40 um","50-60 um"],c:1,i:"A Naegleria cysta <strong>10-12 µm</strong> atmeroju, sima falú, egymaggal."},
+{q:"Mennyi ido alatt alakul biflagellaris forma?",o:["10 sec","10 perc","1 ora","1 nap"],c:0,i:"A Naegleria <strong>10 masodperc</strong> alatt alakitja ki a biflagellaris (ketostoros) format vizben."},
+// TOXOPLASMA (8)
+{q:"Mi a Toxoplasma vegleges gazdaja?",o:["Ember","Kutya","Macskafélék","Sertes"],c:2,i:"A Toxoplasma vegleges gazdaja a <strong>macskafélék</strong>. Csak bennuk tortenik ivaros szaporodas es oocysta urites."},
+{q:"Mi a tachyzoita?",o:["Lassu forma","Gyors szaporodo forma","Cysta","Oocysta"],c:1,i:"A <strong>tachyzoita</strong> a gyorsan szaporodo forma. A heveny fertozes soran terjed a szervezetben."},
+{q:"Mi a bradyzoita?",o:["Gyors forma","Lassu forma cisztaban","Oocysta","Sporozoita"],c:1,i:"A <strong>bradyzoita</strong> a lassan szaporodo forma, amely szoveti cisztakban talalhato. Latens fertozesre jellemzo."},
+{q:"Miert veszelyes a Toxoplasma terhessegben?",o:["Hasmenest okoz","Transzplacentaris fertozes","Borkiutesek","Nem veszelyes"],c:1,i:"A Toxoplasma <strong>atjut a mehelepényen</strong> es sulyos magzati karoso dasokat okozhat (hydrocephalus, chorioretinitis)."},
+{q:"Hol talalhato a bradyzoita?",o:["Verben","Szoveti cisztakban","Belben","Oocystaban"],c:1,i:"A bradyzoitak <strong>szoveti cisztakban</strong> talalhatok, foleg az izomban es agyban. Eletuk vegéig perzisztálnak."},
+{q:"Mi urit oocystat?",o:["Kutya","Macska","Ember","Sertes"],c:1,i:"Csak a <strong>macska</strong> urit oocystat a Toxoplasma eletciklusaban. Egy macska akár 100 millio oocystat urit."},
+// APICOMPLEXA (10)
+{q:"Mi az Apicomplexa jellemzője?",o:["Flagellum","Csilló","Apicalis complexum","Pseudopodium"],c:2,i:"Az Apicomplexa torzsre jellemzo az <strong>apicalis complexum</strong>: conoid, rhoptriak, mikronemak a sejtbehatatashoz."},
+{q:"Mi a conoid funkcioja?",o:["Mozgas","Sejtbehatolas (mechanikus)","Energia","Szaporodas"],c:1,i:"A <strong>conoid</strong> mechanikus sejtbehatotast vegez. Spiralis mikrotubulus szerkezet, ami atfurja a gazdasejtfalat."},
+{q:"Mi a rhoptriak szerepe?",o:["Mozgas","Enzimatikus sejtbehatolas","DNS tarolas","Vedelem"],c:1,i:"A <strong>rhoptriak</strong> enzimeket (proteolysineket) termelnek, amelyek segitek az enzimatikus sejtbehatotast."},
+{q:"Melyik NEM Apicomplexa?",o:["Plasmodium","Toxoplasma","Leishmania","Cryptosporidium"],c:2,i:"A <strong>Leishmania</strong> nem Apicomplexa, hanem Kinetoplastida. Nincs apicalis complexuma, ostorral rendelkezik."},
+{q:"Mibol all a conoid?",o:["Lipidbol","Spiralis mikrotubulusok","Proteinbol","RNS-bol"],c:1,i:"A conoid <strong>spiralis mikrotubulusokbol</strong> all, amelyek osszehuzodasa lehetove teszi a gazdasejtbe tortenofúrodast."},
+{q:"Mit termelnek a rhoptriak?",o:["ATP-t","Proteolysineket","DNS-t","Lipideket"],c:1,i:"A rhoptriak <strong>proteolysineket</strong> (feherje-bonto enzimeket) termelnek a gazdasejtfal atontesehez."},
+// COCCIDIA (14)
+{q:"Hany sporocysta van az Eimeria oocystaban?",o:["2","4","6","8"],c:1,i:"Az Eimeria oocystaban <strong>4 sporocysta</strong> van, mindegyikben 2 sporozoita (osszesen 8)."},
+{q:"Hany sporozoita van egy sporocystaban?",o:["1","2","4","8"],c:1,i:"Az Eimeria sporocystaban <strong>2 sporozoita</strong> talalhato. Ez fontos belyeg a genus azonositasahoz."},
+{q:"Mely Eimeria faj a legpatogenebb szarvasmarhaban?",o:["E. ellipsoidalis","E. bovis","E. auburnensis","E. cylindrica"],c:1,i:"Az <strong>E. bovis</strong> a legpatogenebb szarvasmarha Eimeria. Sulyos veres hasmenest es halalt okozhat."},
+{q:"Mely Eimeria fajok fertozik a pulykat?",o:["E. tenella","E. adenoeides","E. acervulina","E. maxima"],c:1,i:"Az <strong>E. adenoeides</strong> fertozi a pulykat. Az E. tenella es E. acervulina csirke-specifikus fajok."},
+{q:"Mi a micropyle?",o:["Sporozoita","Nyilas az oocysta falan","Cysta","Maradektest"],c:1,i:"A <strong>micropyle</strong> egy nyilas az oocysta falan, amelyen at a sporozoitak kibujnak. Nem minden fajnak van."},
+{q:"Mi a Stieda-test?",o:["Sporozoita","Dugoszeru maradektest","Oocysta fal","Micropyle"],c:1,i:"A <strong>Stieda-test</strong> dugoszeru keplet a sporocysta csucsan. A sporozoita kibocsatas helye."},
+{q:"Hol szaporodik az Eimeria?",o:["Verben","Belhamsejekben","Majban","Tudoloben"],c:1,i:"Az Eimeria a <strong>belhamsejekben</strong> szaporodik (intestinalis lokalizacio). Fajfuggoen kulonbozo belszakaszban."},
+{q:"Mi az E. adenoeides lokalizacioja?",o:["Duodenum","Jejunum","Ileum, caecum, rectum","Gyomor"],c:2,i:"Az E. adenoeides az <strong>ileum, caecum es rectum</strong>ban lokalizalodik. A pulyka coccidiosis fo korokozoja."},
+{q:"Mekkora az Eimeria oocysta?",o:["2-5 um","10-40 um","50-80 um","100+ um"],c:1,i:"Az Eimeria oocystak <strong>10-40 µm</strong> meretűek. A pontos meret fajfuggo es diagnosztikus ertekel bir."},
+{q:"Mi okoz vereshasmenest borjakban?",o:["E. ellipsoidalis","E. bovis, E. zuernii","E. auburnensis","E. cylindrica"],c:1,i:"Az <strong>E. bovis</strong> es <strong>E. zuernii</strong> okoz sulyos veres hasmenest (coccidiosis) borjakban."},
+// CRYPTOSPORIDIUM (4)
+{q:"Hol el a Cryptosporidium?",o:["Intracellularisan","Epicytoplazmas","Szabad a belben","A verben"],c:1,i:"A Cryptosporidium <strong>epicytoplazmas</strong> helyzetu: a sejten belul, de a cytoplazman kivul, vacuolaban el."},
+{q:"Mekkora a Cryptosporidium oocysta?",o:["4-5 um","10-15 um","20-30 um","40-50 um"],c:0,i:"A Cryptosporidium oocysta nagyon kicsi: <strong>4-5 µm</strong>. Ez megneheziti a kimutatast."},
+{q:"Kit fertoz foleg a Cryptosporidium?",o:["Madarakat","Borjakat, immunhianyosok","Lovakat","Macskakat"],c:1,i:"A Cryptosporidium foleg <strong>borjakat es immunhianyosokat</strong> (AIDS) fertoz. Vizzel terjed."},
+// BABESIA (8)
+{q:"Hol szaporodik a Babesia?",o:["Feherversejtekben","Vorosvertestekben","Majsejtekben","Belhamsejtek"],c:1,i:"A Babesia a <strong>vorosvertestekben</strong> szaporodik. Hemolizist (vorsejt-pusztulast) okoz."},
+{q:"Mi a babesiosis fo tunete?",o:["Hasmenés","Haemolyticus anaemia","Borkiutes","Köhöges"],c:1,i:"A babesiosis fo tunete a <strong>haemolyticus anaemia</strong> (verszegenseg) es haemoglobinuria (voros vizelet)."},
+{q:"Mi a kulonbseg Babesia es Theileria kozott?",o:["Nincs","Theileria elobb fvs-ben szaporodik","Meretben","Szinben"],c:1,i:"A <strong>Theileria elobb feherversejtekben</strong> (lymphocytak) szaporodik, majd vorosvertestekben. A Babesia csak vvt-ben."},
+{q:"Mi a Babesia vektora?",o:["Szunyog","Kullancs","Legy","Bolha"],c:1,i:"A Babesia vektora a <strong>kullancs</strong> (Ixodidae). Transovarialis atvitel tortenhet a kullancsban."},
+{q:"Mi a haemoglobinuria?",o:["Feher vizelet","Voros vizelet","Sarga vizelet","Atlatzo vizelet"],c:1,i:"A <strong>haemoglobinuria</strong> voros vizelet, ami a vorosvertestek szetesesebol (hemolizis) szarmazik."},
+{q:"Mi a Hepatozoon fertozesi utja?",o:["Csipes","Kullancs lenyeles","Levegoben","Vizzel"],c:1,i:"A Hepatozoon fertozese <strong>kullancs lenyelesevel</strong> tortenik (nem csipessel). Kutyak vadaszat kozben kapjak el."},
+// ARTHROPODA (10)
+{q:"Mely rendbe tartoznak a kullancsok?",o:["Astigmata","Prostigmata","Metastigmata","Mesostigmata"],c:2,i:"A kullancsok a <strong>Metastigmata</strong> rendbe tartoznak. A stigmak (legzonyilasok) a 4. labpar mogott vannak."},
+{q:"Mi a kulonbseg kemeny es lagy kullancs kozott?",o:["Meret","Scutum meglete","Szin","Labak szama"],c:1,i:"A kemeny kullancsoknak (Ixodidae) van <strong>scutum</strong>uk (hatpajzs), a lagy kullancsoknak (Argasidae) nincs."},
+{q:"Melyik NEM Argasidae nem?",o:["Argas","Ixodes","Otobius","Ornithodoros"],c:1,i:"Az <strong>Ixodes</strong> kemeny kullancs (Ixodidae), nem lagy kullancs. Az Argas, Otobius es Ornithodoros mind Argasidae."},
+{q:"Mi a Mandibulata jellemzoje?",o:["Csapos szajszerv","Rago szajszerv","Szivo szajszerv","Nincs szajszerv"],c:1,i:"A <strong>Mandibulata</strong> alosztaly jellemzoje a <strong>rago szajszerv</strong> (mandibula). Ide tartoznak a rovarok."},
+{q:"Mi a Chelicerata jellemzoje?",o:["Rago szajszerv","Csapos szajszerv","Szivo szajszerv","Nincs szajszerv"],c:1,i:"A <strong>Chelicerata</strong> alosztaly jellemzoje a <strong>csapos szajszerv</strong> (chelicera). Ide tartoznak a pokok, atkak, kullancsok."},
+{q:"Hany nymphastadium van az Argasidaknal?",o:["1-2","4-7","10-12","Nincs"],c:1,i:"A lagy kullancsoknal (Argasidae) <strong>4-7 nymphastadium</strong> van, szemben a kemeny kullancsok 1 stadiumaval."},
+{q:"Mely osztalyba tartoznak az atkak?",o:["Insecta","Arachnida","Crustacea","Myriapoda"],c:1,i:"Az atkak az <strong>Arachnida</strong> (pokszabuak) osztalyba tartoznak. 8 labuk van, nincs csapjuk es szarnyuk."},
+// TETVEK (6)
+{q:"Mi a Haematopinus asini?",o:["Lo szortetű","Szamar verszivo tetű","Kutya bolhaja","Macska atkaja"],c:1,i:"A <strong>Haematopinus asini</strong> a szamar verszivo tetuje. A Haematopinus nem verszivo tetvek csoportja."},
+{q:"Mi a Bovicola equi?",o:["Lo szortetu","Lo verszivo tetű","Kutya bolhaja","Szarvasmarha atkaja"],c:0,i:"A <strong>Bovicola equi</strong> a lo szortetuje (Mallophaga). Hamsejtet es szort fogyaszt, nem vert."},
+{q:"Mi a kulonbseg szor- es verszivo tetu kozott?",o:["Nincs","Szortetu ragcsal, verszivo sziv","Meret","Szin"],c:1,i:"A <strong>szortetu ragcsal</strong> rendelkezik (hamsejt fogyaszt), a <strong>verszivo szivo szajszervvel</strong> (vert sziv)."},
+{q:"Melyik rendbe tartoznak a tetvek?",o:["Siphonaptera","Phthiraptera","Diptera","Hemiptera"],c:1,i:"A tetvek a <strong>Phthiraptera</strong> rendbe tartoznak. Szarnytlan ektoparazitak, gazdaspecifikusak."},
+// BOLHAK (4)
+{q:"Melyik rendbe tartoznak a bolhak?",o:["Phthiraptera","Siphonaptera","Diptera","Hemiptera"],c:1,i:"A bolhak a <strong>Siphonaptera</strong> rendbe tartoznak. Lateralisan lapitott test, ugro labak jellemzi oket."},
+{q:"Mi a Ctenocephalides?",o:["Kutya tetű","Kutya/macska bolha","Kullancs","Atka"],c:1,i:"A <strong>Ctenocephalides</strong> a kutya (C. canis) es macska (C. felis) bolhaja. Galandfereg koztigazda is."},
+{q:"Mi a bolha testalkata?",o:["Dorsoventral lapitott","Lateralisan lapitott","Gömbölyű","Hosszukas"],c:1,i:"A bolhak <strong>lateralisan (oldalrol) lapitottak</strong>, igy konnyen mozognak a szorzetben."},
+// LEGYEK (8)
+{q:"Mi a Simulium okozta megbetegedes?",o:["Myiasis","Simuliotoxicosis","Leishmaniosis","Trypanosomosis"],c:1,i:"A <strong>simuliotoxicosis</strong> a Simulium (feketelegyek) nyalmirigyvalaadekanak toxikus hatasa. Torveses pusztulast okozhat."},
+{q:"Mi a Leucocytozoon vektora?",o:["Szunyog","Simulium","Glossina","Phlebotomus"],c:1,i:"A <strong>Simulium</strong> (feketelegy) a Leucocytozoon vektora. Madaraknal okoz sulyos verszegenseget."},
+{q:"Mi az Onchocerca volvulus okozta betegseg?",o:["Vakulás","River blindness","Surra","Nagana"],c:1,i:"Az Onchocerca volvulus <strong>river blindness</strong>-t (folyami vakságot) okoz. A Simulium terjeszti Afrikában."},
+{q:"Mi a Glossina jellemzoje?",o:["Peteket rak","Larvaszulo (vivipar)","Kullancs","Atka"],c:1,i:"A <strong>Glossina</strong> (cecelegy) <strong>vivipar</strong> (larvaszulo): a lárva az anyaallat testeben fejlodik es babozodik."},
+{q:"Hany allat pusztult el 1923-ban simuliotoxicosisban?",o:["100","1000","22000","100000"],c:2,i:"1923-ban Magyarorszagon a Duna menten <strong>22000 allat</strong> pusztult el simuliotoxicosisban."},
+// MYIASIS (4)
+{q:"Mi a Cuterebra?",o:["Kullancs","Legylárva (myiasis)","Atka","Bolha"],c:1,i:"A <strong>Cuterebra</strong> bogolylegy (bot fly), amelynek larvaja <strong>myiasis</strong>-t (legylarva fertozest) okoz boralatt."},
+{q:"Mi a Cuterebra gazdaja?",o:["Szarvasmarha","Nyul, eger, mokus","Lo","Kutya"],c:1,i:"A Cuterebra fo gazdai <strong>nyulak, egerek, mokusok</strong>. Kutyak es macskak alkalmi gazdak lehetnek."},
+{q:"Mi a Hypoderma?",o:["Kullancs","Marhabogoly","Bolha","Atka"],c:1,i:"A <strong>Hypoderma</strong> a marhabogoly (warble fly). Larvaja a borben vándorol, majd a haton fejlodik ki."},
+// RUHOSSEG (8)
+{q:"Mi a Psoroptes ovis?",o:["Juh ruhosseg","Kutya ruhosseg","Szarvasmarha atkaja","Lo tetű"],c:0,i:"A <strong>Psoroptes ovis</strong> a juh ruhosseg (sheep scab) korokozoja. Bejelentesi kotelezettseg ala esik."},
+{q:"Melyik atka as jaratot a borben?",o:["Psoroptes","Sarcoptes","Demodex","Chorioptes"],c:1,i:"A <strong>Sarcoptes</strong> as jaratokat a borben, ahol petezes es taplalek gy˘ es. A ruhosseg klasszikus korokozoja."},
+{q:"Bejelentesi kotelezettseg-e a Psoroptes ovis?",o:["Nem","Igen","Csak EU-ban","Csak USA-ban"],c:1,i:"A Psoroptes ovis (juh ruhosseg) <strong>bejelentesi kotelezettsegu</strong> betegseg gazdasagi jelentosege miatt."},
+{q:"Mik a Psoroptes tunetek?",o:["Hasmenés","Holyagok, porkosodes, gyapjuhullas","Laz","Köhöges"],c:1,i:"A Psoroptes okozta ruhosseg tunetei: <strong>holyagok, porkepzodes, gyapjuhullas</strong>, intenziv viszketes."},
+{q:"Hol el a Psoroptes?",o:["Borben jaratban","Bor felszinen","Szortuszokben","Verben"],c:1,i:"A <strong>Psoroptes a bor felszinen</strong> el (nem as jaratot). Szurocsipkeszervevel nyirokfolyadekot sziv."},
+// GYOGYKEZELES (8)
+{q:"Mi a Steril Him Modszer?",o:["Inszekticid","Steril himek kibocsatasa","Biologiai vedekezes","Csapdazas"],c:1,i:"A <strong>Steril Him Modszer</strong> (SIT): besugarzassal sterilizalt himek kibocsatasa, csokkentve a szaporodast."},
+{q:"Mely fajta erzekeny az ivermektinre?",o:["Nemetjuhasz","Collie","Rottweiler","Beagle"],c:1,i:"A <strong>Collie</strong> es rokon fajtak (Sheltie) erzekeyek az ivermektinre MDR1 gen mutacio miatt."},
+{q:"Mi tilos Demodex kezelesnel?",o:["Furosztes","Immunszuppressziv anyagok","Samponozas","Nyiras"],c:1,i:"Demodex kezelesnel tilos <strong>immunszuppressziv anyagok</strong> hasznalata, mert rontjak az immunrendszert."},
+{q:"Mi az amitraz?",o:["Antibiotikum","Atkaellenes szer","Fereghajtó","Vitamin"],c:1,i:"Az <strong>amitraz</strong> atkaellenes (akaricid) szer. Kullancsok es atkak ellen hatasosabb. Macskanal tilos!"},
+{q:"Mi az ivermektin dozisa?",o:["0.01 mg/kg","0.3-0.6 mg/kg","5 mg/kg","50 mg/kg"],c:1,i:"Az ivermektin standard dozisa <strong>0.3-0.6 mg/kg</strong>. Demodexnel magasabb dozis szukseges."},
+{q:"Mi a milbemicin-oxim?",o:["Antibiotikum","Atkaellenes szer","Fereghajtó","Vitamin"],c:1,i:"A <strong>milbemicin-oxim</strong> makrociklikus lakton, atka- es fereghajto tulajdonsagokkal. Colliekben is biztonsagos."},
+// JELENTOSEG (4)
+{q:"Mely parazita fertozi a legtobb embert?",o:["Plasmodium","Ascaris lumbricoides","Trypanosoma","Leishmania"],c:1,i:"Az <strong>Ascaris lumbricoides</strong> (orsogyliszta) fertozi a legtobb embert: kb. 1.2 milliard fertozott."},
+{q:"Mi a Setaria equina?",o:["Lovak fonalferge","Kutyak atkaja","Macskak coccidiuma","Sertes gilisztaja"],c:0,i:"A <strong>Setaria equina</strong> lovak fonalferge. A mikrofilariak a verben keringenek. Szunyog a vektor."},
+{q:"Hany embert fertoz a malaria evente?",o:["1 millio","10 millio","300-660 millio","1 milliard"],c:2,i:"A malaria <strong>300-660 millio</strong> embert fertoz evente. A világ legsulyosabb parazitas betegsege."},
+{q:"Hany ember hal meg malariaban evente?",o:["1000","10000","100000","1-2 millio"],c:3,i:"A malariaban evente <strong>1-2 millio ember</strong> hal meg, nagyreszt afrikai gyermekek."},
+],
+matchingPairs: [
+{p:"Leishmania",m:"Lepkeszunyog (Phlebotomus)",i:"A Leishmania fajokat a <strong>Phlebotomus</strong> (Ovilagban) es <strong>Lutzomyia</strong> (Ujvilagban) lepkeszunyogok terjesztik."},
+{p:"T. brucei (Afrika)",m:"Cecelegy (Glossina)",i:"Az afrikai trypanosomak (T. brucei) vektora a <strong>Glossina</strong> (cecelegy). Csak Afrikaban fordul elo."},
+{p:"T. cruzi",m:"Rablopoloska",i:"A <strong>T. cruzi</strong> (Chagas-kor) vektora a rablopoloska. A fertozes a poloska urulekevel tortenik."},
+{p:"T. brucei evansi",m:"Surra",i:"A <strong>T. brucei evansi</strong> okozza a Surrat. Mechanikai vektorokkal terjed, cecelegy nelkul."},
+{p:"T. equiperdum",m:"Nemi uton terjedes",i:"A <strong>T. equiperdum</strong> az egyetlen nemi uton terjedo Trypanosoma faj (Dourine betegseget okoz)."},
+{p:"Babesia",m:"Kullancs",i:"A <strong>Babesia</strong> vektora kullancsok (Ixodidae). Transovarialis atvitel lehetseges."},
+{p:"Plasmodium",m:"Anopheles szunyog",i:"A <strong>Plasmodium</strong> (malaria korokozoja) vektora az Anopheles szunyog nosteye."},
+{p:"Toxoplasma (vegl.)",m:"Macskafélék",i:"A Toxoplasma <strong>vegleges gazdaja</strong> a macskafélék. Csak bennuk tortenik ivaros szaporodas."},
+{p:"Toxoplasma (kozti)",m:"Emlosok, madarak",i:"A Toxoplasma <strong>koztigazdai</strong> szinte minden melever allat, beleértve az embert is."},
+{p:"Leucocytozoon",m:"Simulium (feketelégy)",i:"A <strong>Leucocytozoon</strong> (madar malaria) vektora a Simulium (feketelegy)."},
+{p:"Onchocerca",m:"Simulium",i:"Az <strong>Onchocerca volvulus</strong> (folyami vaksag) vektora a Simulium feketelegy."},
+{p:"Eimeria",m:"Bélhám (intracellularis)",i:"Az <strong>Eimeria</strong> belhamsejekben szaporodik intracellularisan. Gazda- es szervspecifikus."},
+{p:"Cryptosporidium",m:"Epicytoplazmas",i:"A <strong>Cryptosporidium</strong> epicytoplazmas helyzetu: a sejten belul, de a cytoplazman kivul el."},
+{p:"L. donovani",m:"Kala-azar (zsigeri)",i:"A <strong>L. donovani</strong> zsigeri leishmaniosis-t (Kala-azar) okoz. Lepet, majat, csontvelot tamad."},
+{p:"L. braziliensis",m:"Mucocutan leishmaniosis",i:"A <strong>L. braziliensis</strong> mucocutan leishmaniosis-t okoz, ami az orr es szaj nyalkahartyajat tamadja."},
+{p:"L. tropica",m:"Szaraz bor leishmaniosis",i:"A <strong>L. tropica</strong> szaraz (varosi) bor leishmaniosis-t okoz. Lassan fejlodo fekelyek jellemzik."},
+{p:"L. major",m:"Nedves bor leishmaniosis",i:"A <strong>L. major</strong> nedves (falusi) bor leishmaniosis-t okoz. Gyorsan fejlodo, nedvedzo fekelyek."},
+{p:"Psoroptes ovis",m:"Juh ruhosseg",i:"A <strong>Psoroptes ovis</strong> a juh ruhosseg korokozoja. Bejelentesi kotelezettseg ala esik."},
+{p:"Sarcoptes",m:"Jaratot as a borben",i:"A <strong>Sarcoptes</strong> jaratokat as a borben, ahol petezik es taplalek gyujt. Ez okozza a klasszikus ruhosseget."},
+{p:"Demodex",m:"Szortuszo/mirigy atka",i:"A <strong>Demodex</strong> a szortuszokben es faggyumirigyekben el. Rendszerint tunetmentes."},
+{p:"Giardia",m:"Waterborne fertozes",i:"A <strong>Giardia</strong> vizzel terjed (waterborne). A cystak elenalloak a kloros vizkezelesnek."},
+{p:"Naegleria",m:"Meleg edesvizbeni amoba",i:"A <strong>Naegleria fowleri</strong> meleg edesvizben (25-40°C) el. Sulyos meningoencephalitis-t okoz."},
+{p:"E. bovis",m:"Borju véreshasmenés",i:"Az <strong>E. bovis</strong> sulyos veres hasmenest okoz borjakban. A legpatogenebb szarvasmarha Eimeria faj."},
+{p:"Tachyzoita",m:"Gyors Toxoplasma forma",i:"A <strong>tachyzoita</strong> a gyorsan szaporodo Toxoplasma forma. A heveny fertozes jellemzoje."},
+{p:"Bradyzoita",m:"Lassu Toxoplasma (ciszta)",i:"A <strong>bradyzoita</strong> a lassan szaporodo forma szoveti cisztakban. Latens fertozesre jellemzo."},
+{p:"Amastigota",m:"Gazdabeli Leishmania",i:"Az <strong>amastigota</strong> az ostor nelkuli Leishmania forma, amely a gazda makrofagjaiban el."},
+{p:"Promastigota",m:"Vektorbeli Leishmania",i:"A <strong>promastigota</strong> az ostoros Leishmania forma, amely a vektor beleében fejlodik."},
+{p:"Bovicola equi",m:"Lo szortetu",i:"A <strong>Bovicola equi</strong> a lo szortetuje. Hamsejtet es szort fogyaszt, nem vert sziv."},
+{p:"Haematopinus asini",m:"Szamar verszivo tetu",i:"A <strong>Haematopinus asini</strong> a szamar verszivo tetuje. Sulyos anaemiat okozhat."},
+{p:"Cuterebra",m:"Ragcsalo myiasis",i:"A <strong>Cuterebra</strong> larvaja myiasis-t okoz ragcsalokban es alkalmi gazdakban (kutya, macska)."},
+{p:"Hypoderma",m:"Marhabogoly",i:"A <strong>Hypoderma</strong> (marhabogoly) larvaja a borben vandorol, majd a haton fejlodik."},
+{p:"Glossina",m:"Cecelegy (Afrika)",i:"A <strong>Glossina</strong> (cecelegy) az afrikai trypanosomak vektora. Vivipar (larvaszulo) legy."},
+{p:"Ixodidae",m:"Kemeny kullancs",i:"Az <strong>Ixodidae</strong> a kemeny kullancsok csaladja. Scutum (hatpajzs) jellemzi oket."},
+{p:"Argasidae",m:"Lagy kullancs",i:"Az <strong>Argasidae</strong> a lagy kullancsok csaladja. Nincs scutumuk, tobb nymphastadiumuk van."},
+{p:"Conoid",m:"Mechanikus sejtbehatolas",i:"A <strong>conoid</strong> spiralis mikrotubulusokbol all, mechanikus sejtbehatotast vegez az Apicomplexaknal."},
+{p:"Rhoptriak",m:"Enzimatikus sejtbehatolas",i:"A <strong>rhoptriak</strong> proteolysineket termelnek az enzimatikus sejtbehatotashoz."},
+],
+imageId: [
+{img:"extracted/images/page3_Im2.jpg",ans:"Szimbiozis tipusai",opts:["Szimbiozis tipusai","Parazita eletciklus","Gazda tipusok","Taxonomia"]},
+{img:"extracted/images/page3_Im3.jpg",ans:"Mutualizmus peldak",opts:["Mutualizmus peldak","Parazitizmus","Kommenzalizmus","Predacio"]},
+{img:"extracted/images/page4_Im7.jpg",ans:"Demodex (kommenzalizmus)",opts:["Demodex","Sarcoptes","Psoroptes","Ixodes"]},
+{img:"extracted/images/page5_Im13.jpg",ans:"Parazitak taxonomiaja",opts:["Taxonomia","Szimbiozis","Eletciklus","Anatomia"]},
+{img:"extracted/images/page8_Im33.jpg",ans:"Gazda tipusok es Toxoplasma",opts:["Gazda tipusok","Vektor tipusok","Eletciklus","Szimbiozis"]},
+{img:"extracted/images/page9_Im39.jpg",ans:"Trypanosoma, Babesia, Hepatozoon",opts:["Trypanosoma, Babesia, Hepatozoon","Leishmania fajok","Eimeria fajok","Plasmodium"]},
+{img:"extracted/images/page17_Im81.jpg",ans:"Nagana - Trypanosoma fajok tablazat",opts:["Nagana - Trypanosoma","Leishmaniosis","Babesiosis","Coccidiosis"]},
+{img:"extracted/images/page18_Im87.jpg",ans:"Trypanosoma verkenetben",opts:["Trypanosoma verkenetben","Babesia","Plasmodium","Leishmania"]},
+{img:"extracted/images/page19_Im93.jpg",ans:"Trypanotolerans szarvasmarhak",opts:["Trypanotolerans fajtak","Nagana tunetek","Surra","Chagas"]},
+{img:"extracted/images/page21_Im105.jpg",ans:"Surra (T. evansi)",opts:["Surra","Nagana","Chagas","Tenyeszbenasag"]},
+{img:"extracted/images/page23_Im117.jpg",ans:"Chagas-kor eletciklus",opts:["Chagas-kor","Nagana","Surra","Tenyeszbenasag"]},
+{img:"extracted/images/page25_Im133.jpg",ans:"Chagas idult tunetek",opts:["Chagas idult","Chagas heveny","Nagana","Surra"]},
+{img:"extracted/images/page29_Im153.jpg",ans:"Leishmaniosis fajok tablazat",opts:["Leishmaniosis fajok","Trypanosoma","Eimeria","Babesia"]},
+{img:"extracted/images/page30_Im159.jpg",ans:"Leishmania eletciklus",opts:["Leishmania eletciklus","Trypanosoma ciklus","Babesia ciklus","Plasmodium"]},
+{img:"extracted/images/page32_Im169.jpg",ans:"Kutya leishmaniosis tunetek",opts:["Kutya leishmaniosis","Kutya babesiosis","Kutya ehrlichiosis","Kutya borreliosis"]},
+{img:"extracted/images/page35_Im189.jpg",ans:"Giardia jarvanytani adatok",opts:["Giardia","Cryptosporidium","Eimeria","Isospora"]},
+{img:"extracted/images/page50_Im300.jpg",ans:"Amoebiasis formai",opts:["Amoebiasis","Giardiasis","Cryptosporidiosis","Coccidiosis"]},
+{img:"extracted/images/page55_Im336.jpg",ans:"Naegleriosis",opts:["Naegleriosis","Amoebiasis","Giardiasis","Toxoplasmosis"]},
+{img:"extracted/images/page61_Im364.jpg",ans:"Apicomplexa jellemzok",opts:["Apicomplexa","Flagellata","Ciliata","Amoeba"]},
+{img:"extracted/images/page65_Im380.jpg",ans:"Eimeria oocysta morfologia",opts:["Eimeria oocysta","Cryptosporidium","Isospora","Toxoplasma"]},
+{img:"extracted/images/page70_Im415.jpg",ans:"Coccidia fejlodes",opts:["Coccidia fejlodes","Trypanosoma","Leishmania","Plasmodium"]},
+{img:"extracted/images/page90_Im551.jpg",ans:"Pulyka Eimeria fajok",opts:["Pulyka Eimeria","Csirke Eimeria","Nyul coccidiosis","Sertes"]},
+{img:"extracted/images/page100_Im619.jpg",ans:"Szarvasmarha Eimeria oocystak",opts:["Szarvasmarha Eimeria","Juh Eimeria","Sertes Eimeria","Lo Eimeria"]},
+{img:"extracted/images/page170_Im1077.jpg",ans:"Babesia fejlodes kullancsban",opts:["Babesia kullancsban","Theileria","Plasmodium","Hepatozoon"]},
+{img:"extracted/images/page197_Im1246.jpg",ans:"Arthropoda rendszertan",opts:["Arthropoda rendszertan","Protozoa","Helminthek","Baktériumok"]},
+{img:"extracted/images/page200_Im1268.jpg",ans:"Lofelek tetvei",opts:["Lofelek tetvei","Kutya bolhai","Szarvasmarha kullancsai","Sertes atkai"]},
+{img:"extracted/images/page220_Im1374.jpg",ans:"Simulium jelentosege",opts:["Simulium","Glossina","Phlebotomus","Culicoides"]},
+{img:"extracted/images/page260_Im1579.jpg",ans:"Cuterebra myiasis",opts:["Cuterebra","Hypoderma","Oestrus","Gasterophilus"]},
+{img:"extracted/images/page270_Im1614.jpg",ans:"Juh ruhosseg (Psoroptes)",opts:["Juh ruhosseg","Kutya ruhosseg","Szarvasmarha atkaja","Lo betegseg"]},
+{img:"extracted/images/page285_Im1696.jpg",ans:"Atkaellenes gyogykezeles",opts:["Gyogykezeles","Diagnosztika","Megelozes","Jarvanytan"]},
+{img:"extracted/images/page290_Im1721.jpg",ans:"Argasidae (lagy kullancsok)",opts:["Argasidae","Ixodidae","Bolhak","Tetvek"]},
+]
+};
+let state={points:parseInt(localStorage.getItem('pz_pts')||'0'),xp:parseInt(localStorage.getItem('pz_xp')||'0'),level:parseInt(localStorage.getItem('pz_lv')||'1'),streak:0,maxStreak:parseInt(localStorage.getItem('pz_ms')||'0'),correct:parseInt(localStorage.getItem('pz_c')||'0'),answered:parseInt(localStorage.getItem('pz_a')||'0'),achievements:JSON.parse(localStorage.getItem('pz_ach')||'[]'),daily:parseInt(localStorage.getItem('pz_d')||'0'),cards:parseInt(localStorage.getItem('pz_cards')||'0')};
+const levels=[{n:"Kezdo",x:100},{n:"Halado",x:250},{n:"Kompetens",x:500},{n:"Szakerto",x:1000},{n:"Mester",x:2000},{n:"Nagymester",x:5000}];
+const achievements=[{id:"fq",n:"Elso Kviz",d:"Kviz befejezve",i:"🎯"},{id:"s5",n:"5-os sorozat",d:"5 helyes egymás után",i:"🔥"},{id:"s10",n:"10-es sorozat",d:"10 helyes",i:"⚡"},{id:"pq",n:"Tokeletes",d:"Hibatlan kviz",i:"💎"},{id:"sp",n:"Gyors",d:"20+ gyorsasagi",i:"🏎️"},{id:"dc",n:"Napi",d:"500 pont/nap",i:"🌟"},{id:"l5",n:"Szakerto",d:"5. szint",i:"👑"},{id:"c50",n:"50 kartya",d:"50 kartya",i:"📚"},{id:"c100",n:"100 kartya",d:"100 kartya",i:"📖"}];
+let cfi=0,cqi=0,qs=0,st=null,stl=60,ss=0,cii=0,is=0,ms=0,fc=[],cv=0;
+function init(){const t=new Date().toDateString();if(localStorage.getItem('pz_ld')!==t){state.daily=0;localStorage.setItem('pz_d','0');localStorage.setItem('pz_ld',t);}updateUI();}
+function updateUI(){document.getElementById('totalPoints').textContent=state.points;document.getElementById('currentStreak').textContent=state.streak;document.getElementById('accuracy').textContent=(state.answered>0?Math.round(state.correct/state.answered*100):0)+'%';document.getElementById('cardsStudied').textContent=state.cards;const cl=levels[Math.min(state.level-1,levels.length-1)];const nl=levels[Math.min(state.level,levels.length-1)];document.getElementById('levelTitle').textContent='Szint '+state.level+': '+cl.n;document.getElementById('progressFill').style.width=Math.min(state.xp/nl.x*100,100)+'%';document.getElementById('xpDisplay').textContent=state.xp+'/'+nl.x+' XP';document.getElementById('dailyProgress').textContent='Haladas: '+state.daily+'/500 pont';}
+function save(){localStorage.setItem('pz_pts',state.points);localStorage.setItem('pz_xp',state.xp);localStorage.setItem('pz_lv',state.level);localStorage.setItem('pz_ms',state.maxStreak);localStorage.setItem('pz_c',state.correct);localStorage.setItem('pz_a',state.answered);localStorage.setItem('pz_ach',JSON.stringify(state.achievements));localStorage.setItem('pz_d',state.daily);localStorage.setItem('pz_cards',state.cards);}
+function addPts(p){state.points+=p;state.xp+=p;state.daily+=p;const nl=levels[Math.min(state.level,levels.length-1)];if(state.xp>=nl.x&&state.level<levels.length){state.level++;showPopup('SZINTLEPES! '+state.level);if(state.level>=5)unlock('l5');}if(state.daily>=500)unlock('dc');save();updateUI();}
+function updStreak(c){if(c){state.streak++;if(state.streak>state.maxStreak)state.maxStreak=state.streak;if(state.streak===5){unlock('s5');showPopup('🔥5!');}if(state.streak===10){unlock('s10');showPopup('⚡10!');}}else state.streak=0;state.answered++;if(c)state.correct++;save();updateUI();}
+function showPopup(t){const p=document.createElement('div');p.className='streak-display';p.textContent=t;document.body.appendChild(p);setTimeout(()=>p.remove(),1000);}
+function unlock(id){if(!state.achievements.includes(id)){state.achievements.push(id);const a=achievements.find(x=>x.id===id);if(a){const p=document.createElement('div');p.className='achievement-popup';p.innerHTML='<b>'+a.i+' '+a.n+'</b>';document.body.appendChild(p);setTimeout(()=>p.remove(),3500);}save();}}
+function startGame(m){document.getElementById('mainMenu').style.display='none';document.querySelectorAll('.game-area').forEach(e=>e.classList.remove('active'));if(m==='flashcard'){initFC();document.getElementById('flashcardGame').classList.add('active');}else if(m==='quiz'){initQuiz();document.getElementById('quizGame').classList.add('active');}else if(m==='speedrun'){initSpeed();document.getElementById('speedrunGame').classList.add('active');}else if(m==='imageId'){initImg();document.getElementById('imageIdGame').classList.add('active');}else if(m==='matching'){initMatch();document.getElementById('matchingGame').classList.add('active');}}
+function backToMenu(){document.querySelectorAll('.game-area').forEach(e=>e.classList.remove('active'));document.getElementById('mainMenu').style.display='grid';if(st){clearInterval(st);st=null;}}
+function showRes(s,t,g){document.querySelectorAll('.game-area').forEach(e=>e.classList.remove('active'));document.getElementById('resultsPage').classList.add('active');const p=Math.round(s/t*100);document.getElementById('finalScore').textContent=s+' pont';let txt='',st='';if(p>=90){txt='Fantasztikus!';st='⭐⭐⭐';if(g==='quiz'&&p===100)unlock('pq');}else if(p>=70){txt='Nagyon jo!';st='⭐⭐';}else if(p>=50){txt='Jo!';st='⭐';}else txt='Gyakorolj!';document.getElementById('resultsText').textContent=txt;document.getElementById('resultsStars').textContent=st;if(g==='quiz')unlock('fq');}
+function initFC(){const tops=[...new Set(gameData.flashcards.map(c=>c.topic))];const td=document.getElementById('flashcardTopics');td.innerHTML='<button class="topic-btn selected" onclick="filterFC(\'all\')">Mind ('+gameData.flashcards.length+')</button>';tops.forEach(t=>{const cnt=gameData.flashcards.filter(c=>c.topic===t).length;td.innerHTML+='<button class="topic-btn" onclick="filterFC(\''+t+'\')">'+t+' <span class="topic-count">('+cnt+')</span></button>';});fc=[...gameData.flashcards];cfi=0;showFC();}
+function filterFC(t){document.querySelectorAll('#flashcardTopics .topic-btn').forEach(b=>b.classList.remove('selected'));event.target.classList.add('selected');fc=t==='all'?[...gameData.flashcards]:gameData.flashcards.filter(c=>c.topic===t);cfi=0;showFC();}
+function showFC(){if(!fc.length)return;const c=fc[cfi];document.getElementById('flashcardFront').textContent=c.front;document.getElementById('flashcardBack').textContent=c.back;const im=document.getElementById('flashcardImage');if(c.image){im.src=c.image;im.style.display='block';}else im.style.display='none';document.getElementById('flashcard').classList.remove('flipped');document.getElementById('flashcardIndex').textContent=cfi+1;document.getElementById('flashcardTotal').textContent=fc.length;}
+function flipCard(){document.getElementById('flashcard').classList.toggle('flipped');}
+function nextCard(k){if(k){addPts(10);updStreak(true);playCorrectSound();const btn=event.target;btn.classList.add('clicked');setTimeout(()=>btn.classList.remove('clicked'),600);}else{updStreak(false);playWrongSound();}state.cards++;if(state.cards>=50)unlock('c50');if(state.cards>=100)unlock('c100');save();document.getElementById('cardsStudied').textContent=state.cards;cfi++;if(cfi>=fc.length){cfi=0;shuffle(fc);}document.getElementById('flashcard').classList.remove('flipped');setTimeout(()=>showFC(),300);}
+let curQ=null;
+function initQuiz(){cqi=0;qs=0;document.getElementById('quizScore').textContent='0';document.getElementById('quizFeedback').classList.remove('show');shuffle(gameData.quizQuestions);showQ();}
+function showQ(){document.getElementById('quizFeedback').classList.remove('show');if(cqi>=10){showRes(qs,100,'quiz');return;}curQ=gameData.quizQuestions[cqi%gameData.quizQuestions.length];document.getElementById('quizQuestion').textContent=curQ.q;document.getElementById('quizIndex').textContent=cqi+1;const od=document.getElementById('quizOptions');od.innerHTML='';const so=curQ.o.map((o,i)=>({t:o,c:i===curQ.c}));shuffle(so);so.forEach(o=>{const b=document.createElement('button');b.className='quiz-option';b.textContent=o.t;b.onclick=()=>selQ(b,o.c);od.appendChild(b);});}
+function selQ(b,c){document.querySelectorAll('.quiz-option').forEach(o=>o.style.pointerEvents='none');if(c){b.classList.add('correct');qs+=10;addPts(10);updStreak(true);playCorrectSound();const r=b.getBoundingClientRect();showConfetti(r.left+r.width/2,r.top);setTimeout(()=>{cqi++;showQ();},1200);}else{b.classList.add('wrong');updStreak(false);playWrongSound();document.querySelectorAll('.quiz-option').forEach(o=>{if(o.textContent===curQ.o[curQ.c])o.classList.add('correct');});document.getElementById('quizCorrectAnswer').textContent=curQ.o[curQ.c];document.getElementById('quizInfo').innerHTML=curQ.i||'';document.getElementById('quizFeedback').classList.add('show');setTimeout(()=>{cqi++;showQ();},curQ.i?4000:2500);}document.getElementById('quizScore').textContent=qs;}
+function initSpeed(){ss=0;stl=60;document.getElementById('speedScore').textContent='0';document.getElementById('speedTimer').textContent='60';document.getElementById('speedTimer').classList.remove('warning');shuffle(gameData.quizQuestions);cqi=0;showSQ();st=setInterval(()=>{stl--;document.getElementById('speedTimer').textContent=stl;if(stl<=10)document.getElementById('speedTimer').classList.add('warning');if(stl<=0)endSpeedrun();},1000);}
+function showSQ(){const q=gameData.quizQuestions[cqi%gameData.quizQuestions.length];document.getElementById('speedQuestion').textContent=q.q;const od=document.getElementById('speedOptions');od.innerHTML='';const so=q.o.map((o,i)=>({t:o,c:i===q.c}));shuffle(so);so.forEach(o=>{const b=document.createElement('button');b.className='quiz-option';b.textContent=o.t;b.onclick=()=>selSQ(b,o.c);od.appendChild(b);});}
+function selSQ(b,c){if(c){ss+=5;addPts(5);updStreak(true);b.classList.add('correct');playCorrectSound();}else{updStreak(false);b.classList.add('wrong');playWrongSound();}document.getElementById('speedScore').textContent=ss;setTimeout(()=>{cqi++;showSQ();},400);}
+function endSpeedrun(){clearInterval(st);st=null;if(ss>=20)unlock('sp');showRes(ss,50,'speed');}
+function initImg(){is=0;cii=0;document.getElementById('imageScore').textContent='0';shuffle(gameData.imageId);showImgQ();}
+function showImgQ(){if(cii>=gameData.imageId.length){showRes(is,gameData.imageId.length*15,'img');return;}const it=gameData.imageId[cii];document.getElementById('imageIdPic').src=it.img;const od=document.getElementById('imageOptions');od.innerHTML='';const so=it.opts.map(o=>({t:o,c:o===it.ans}));shuffle(so);so.forEach(o=>{const b=document.createElement('button');b.className='quiz-option';b.textContent=o.t;b.onclick=()=>selImg(b,o.c);od.appendChild(b);});}
+function selImg(b,c){document.querySelectorAll('#imageOptions .quiz-option').forEach(o=>o.style.pointerEvents='none');if(c){b.classList.add('correct');is+=15;addPts(15);updStreak(true);playCorrectSound();const r=b.getBoundingClientRect();showConfetti(r.left+r.width/2,r.top);}else{b.classList.add('wrong');updStreak(false);playWrongSound();}document.getElementById('imageScore').textContent=is;setTimeout(()=>{cii++;showImgQ();},1200);}
+let curM=null;
+function initMatch(){ms=0;document.getElementById('matchScore').textContent='0';document.getElementById('matchFeedback').classList.remove('show');shuffle(gameData.matchingPairs);cqi=0;showMQ();}
+function showMQ(){document.getElementById('matchFeedback').classList.remove('show');if(cqi>=gameData.matchingPairs.length){showRes(ms,gameData.matchingPairs.length*15,'match');return;}curM=gameData.matchingPairs[cqi];document.getElementById('matchQuestion').innerHTML='Mi a <b>'+curM.p+'</b> vektora/jellemzoje?';const od=document.getElementById('matchOptions');od.innerHTML='';const wo=gameData.matchingPairs.filter((_,i)=>i!==cqi).map(p=>p.m).slice(0,3);const ao=[curM.m,...wo].map(o=>({t:o,c:o===curM.m}));shuffle(ao);ao.forEach(o=>{const b=document.createElement('button');b.className='quiz-option';b.textContent=o.t;b.onclick=()=>selM(b,o.c);od.appendChild(b);});}
+function selM(b,c){document.querySelectorAll('#matchOptions .quiz-option').forEach(o=>o.style.pointerEvents='none');if(c){b.classList.add('correct');ms+=15;addPts(15);updStreak(true);playCorrectSound();const r=b.getBoundingClientRect();showConfetti(r.left+r.width/2,r.top);setTimeout(()=>{cqi++;showMQ();},1200);}else{b.classList.add('wrong');updStreak(false);playWrongSound();document.querySelectorAll('#matchOptions .quiz-option').forEach(o=>{if(o.textContent===curM.m)o.classList.add('correct');});document.getElementById('matchCorrectAnswer').textContent=curM.m;document.getElementById('matchInfo').innerHTML=curM.i||'<strong>'+curM.p+'</strong> vektora: <strong>'+curM.m+'</strong>';document.getElementById('matchFeedback').classList.add('show');setTimeout(()=>{cqi++;showMQ();},curM.i?4000:2500);}document.getElementById('matchScore').textContent=ms;}
+function showAchievements(){document.getElementById('mainMenu').style.display='none';document.getElementById('achievementsPage').classList.add('active');const l=document.getElementById('achievementsList');l.innerHTML='';achievements.forEach(a=>{const u=state.achievements.includes(a.id);const d=document.createElement('div');d.className='topic-btn';d.style.opacity=u?'1':'0.4';d.style.textAlign='center';d.style.padding='15px';d.innerHTML='<div style="font-size:1.8em">'+a.i+'</div><div style="font-weight:bold;margin:5px 0">'+a.n+'</div><div style="font-size:0.75em;color:#aaa">'+a.d+'</div><div style="margin-top:8px;color:'+(u?'#00b894':'#ff6b6b')+'">'+(u?'✓':'🔒')+'</div>';l.appendChild(d);});}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+init();
+</script>
+</body>
+</html>
